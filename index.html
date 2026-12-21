@@ -295,6 +295,7 @@
       overflow: hidden;
       box-shadow: 0 12px 34px rgba(15, 31, 56, 0.1);
       max-width: 860px;
+      width: 100%;
       margin: 0 auto;
       border: 1.5px solid #c8d2e1;
     }
@@ -326,8 +327,8 @@
       color: #1c3861 !important; border-bottom: 1px solid #ece5da; padding-bottom: 3px;
     }
     .inv-party-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
-    .inv-paper table { color: #162235; width: 100%; border-collapse: collapse; background: #ffffff; }
-    .inv-paper th, .inv-paper td { border: 1px solid #dcd3c5; padding: 8px 9px; white-space: normal; font-size: 0.83rem; }
+    .inv-paper table { color: #162235; width: 100%; border-collapse: collapse; background: #ffffff; table-layout: fixed; }
+    .inv-paper th, .inv-paper td { border: 1px solid #dcd3c5; padding: 8px 9px; white-space: normal; word-wrap: break-word; font-size: 0.83rem; }
     .inv-paper table th {
       background: linear-gradient(135deg, #132847 0%, #244575 100%) !important;
       color: #ffffff !important; border-color: #1c3861 !important; font-weight: 700; border-radius: 0 !important;
@@ -350,15 +351,30 @@
     .inv-sign-box { text-align: center; font-size: 0.82rem; font-weight: 700; min-height: 95px; color: #162235; }
     .inv-sign-box img { max-height: 85px; max-width: 155px; object-fit: contain; display: block; margin: 6px auto 0; }
 
+    /* کپی ثابت دسکتاپ هنگام تبدیل به عکس PNG تا در موبایل بهم نریزد */
+    .inv-paper.export-mode {
+      width: 860px !important;
+      max-width: 860px !important;
+      margin: 0 !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+    }
+    .inv-paper.export-mode .inv-top-grid {
+      grid-template-columns: 1.25fr 1fr 1fr !important;
+      text-align: right !important;
+    }
+    .inv-paper.export-mode .inv-doc-meta { text-align: left !important; }
+    .inv-paper.export-mode .inv-bottom-grid { grid-template-columns: 1.35fr 1fr !important; }
+
     @media (max-width: 820px) {
       .app-shell { flex-direction: column; }
       .sidebar { width: 100%; height: auto; position: static; padding: 14px; }
       .side-nav { flex-direction: row; flex-wrap: wrap; }
       .tab-btn { width: auto; flex: 1 1 45%; justify-content: center; font-size: 0.8rem; padding: 9px 10px; }
       .main-area { padding: 18px 14px 48px; }
-      .inv-top-grid { grid-template-columns: 1fr; text-align: center; }
-      .inv-doc-meta { text-align: center; }
-      .inv-bottom-grid { grid-template-columns: 1fr; }
+      .inv-paper:not(.export-mode) .inv-top-grid { grid-template-columns: 1fr; text-align: center; }
+      .inv-paper:not(.export-mode) .inv-doc-meta { text-align: center; }
+      .inv-paper:not(.export-mode) .inv-bottom-grid { grid-template-columns: 1fr; }
     }
 
     @media print {
@@ -802,7 +818,7 @@
       <!-- لیست فاکتورها -->
       <section id="tab-transactions" class="hidden">
         <div class="card">
-          <h3>تاریخچه فاکتورهای فروش (برای لینک کردن بعدی فاکتور خرید روی «ویرایش / لینک خرید» بزنید)</h3>
+          <h3>تاریخچه فاکتورهای فروش (برای ویرایش اقلام یا لینک خرید روی «ویرایش / لینک خرید» بزنید)</h3>
           <div class="table-wrap">
             <table>
               <thead>
@@ -845,9 +861,9 @@
     </main>
   </div>
 
-  <!-- مودال ویرایش و لینک کردن فاکتور خرید به فاکتور فروش -->
+  <!-- مودال ویرایش کامل فاکتور فروش (افزودن/حذف اقلام، متراژ، قیمت و لینک خرید) -->
   <div id="editTxModal" class="modal-overlay hidden" onclick="if(event.target===this) closeEditTxModal()">
-    <div class="card" style="max-width:660px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(15,31,56,0.28);">
+    <div class="card" style="max-width:740px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(15,31,56,0.28);">
       <h3 id="editTxModalTitle">ویرایش فاکتور فروش و اتصال فاکتورهای خرید</h3>
       <div class="form-grid" style="margin-bottom:12px;">
         <div>
@@ -859,9 +875,18 @@
           <input type="text" id="editTxDate" readonly onclick="openJdp('editTxDate')" style="cursor:pointer;" />
         </div>
         <div>
-          <label>مبلغ کل فروش (ریال)</label>
-          <input type="text" inputmode="numeric" class="num-input" id="editTxSellTotal" oninput="formatInputThousands(this); updateEditTxPreview()" />
+          <label>جمع کل فروش (محاسبه خودکار)</label>
+          <input type="text" inputmode="numeric" class="num-input" id="editTxSellTotal" readonly style="background:var(--surface-soft);" />
         </div>
+      </div>
+
+      <!-- بخش ویرایش، افزودن و حذف ردیف‌های فاکتور فروش -->
+      <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.84rem; color:var(--navy-dark);">اقلام این فاکتور فروش (ویرایش متراژ و قیمت):</strong>
+          <button type="button" class="btn btn-sm" onclick="addEditTxItemRow()">+ افزودن ردیف کالا</button>
+        </div>
+        <div id="editTxItemsContainer"></div>
       </div>
 
       <div class="pur-picker-box">
@@ -1100,6 +1125,7 @@
     let selectedPurchaseIds = new Set();
     let editingTxId = null;
     let editSelectedPurchaseIds = new Set();
+    let editTxDraftItems = [];
     let purDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '' }];
     let txDraftItems = [{ size: '', meters: '', unit: 'متر', sellPrice: '' }];
     let invItems = [];
@@ -1213,7 +1239,7 @@
       document.getElementById('linkedPurSumLabel').textContent = fmt(getSelectedPurchasesBuyTotal()) + ' ریال';
     }
 
-    /* ================== ویرایش فاکتور فروش و لینک دوطرفه بعدی ================== */
+    /* ================== ویرایش کامل فاکتور فروش (اقلام + متراژ + قیمت + لینک خرید) ================== */
     function openEditTxModal(id) {
       const tx = transactions.find(t => t.id === id);
       if (!tx) return;
@@ -1221,11 +1247,22 @@
       document.getElementById('editTxModalTitle').textContent = `ویرایش فاکتور فروش #${tx.linkCode} و اتصال فاکتور خرید`;
       document.getElementById('editTxCustomer').value = tx.customer || '';
       document.getElementById('editTxDate').value = toJalaliDisplay(tx.date);
-      document.getElementById('editTxSellTotal').value = formatWithCommas(Math.round(Number(tx.sellTotal) || 0));
       document.getElementById('editTxNote').value = tx.note || '';
       document.getElementById('editPurPickerSearch').value = '';
 
-      // بازیابی فاکتورهای خرید متصل قبلی
+      if (Array.isArray(tx.items) && tx.items.length > 0) {
+        editTxDraftItems = tx.items.map(it => ({
+          size: it.size || '',
+          meters: it.meters !== undefined ? String(it.meters) : '',
+          unit: it.unit || 'متر',
+          sellPrice: it.sellPrice ? formatWithCommas(Math.round(Number(it.sellPrice))) : ''
+        }));
+      } else {
+        const m = Number(tx.meters) || 1;
+        const sp = m > 0 ? Math.round((Number(tx.sellTotal) || 0) / m) : 0;
+        editTxDraftItems = [{ size: tx.size || '', meters: String(m), unit: 'متر', sellPrice: formatWithCommas(sp) }];
+      }
+
       editSelectedPurchaseIds = new Set();
       if (Array.isArray(tx.linkedPurchaseIds) && tx.linkedPurchaseIds.length > 0) {
         tx.linkedPurchaseIds.forEach(pid => {
@@ -1239,6 +1276,7 @@
         });
       }
 
+      renderEditTxItems();
       renderEditPurchasePicker();
       updateEditTxPreview();
       document.getElementById('editTxModal').classList.remove('hidden');
@@ -1246,6 +1284,38 @@
     function closeEditTxModal() {
       editingTxId = null;
       document.getElementById('editTxModal').classList.add('hidden');
+    }
+    function addEditTxItemRow() {
+      editTxDraftItems.push({ size: '', meters: '', unit: 'متر', sellPrice: '' });
+      renderEditTxItems();
+      updateEditTxPreview();
+    }
+    function removeEditTxItemRow(idx) {
+      if (editTxDraftItems.length <= 1) return;
+      editTxDraftItems.splice(idx, 1);
+      renderEditTxItems();
+      updateEditTxPreview();
+    }
+    function updateEditTxItem(idx, field, val) {
+      if (field === 'sellPrice') editTxDraftItems[idx][field] = formatWithCommas(val);
+      else editTxDraftItems[idx][field] = val;
+      updateEditTxPreview();
+    }
+    function renderEditTxItems() {
+      document.getElementById('editTxItemsContainer').innerHTML = editTxDraftItems.map((it, i) => `
+        <div class="tx-item-card" style="padding:10px 12px; margin-bottom:8px;">
+          <div class="tx-item-head" style="margin-bottom:6px;">
+            <span>ردیف ${fmt(i + 1)}</span>
+            ${editTxDraftItems.length > 1 ? `<button type="button" class="btn btn-danger" onclick="removeEditTxItemRow(${i})">حذف</button>` : ''}
+          </div>
+          <div class="form-grid" style="grid-template-columns: 2fr 0.8fr 0.7fr 1.2fr; gap:8px;">
+            <div><label>نام کالا / سایز</label><input type="text" value="${it.size}" oninput="updateEditTxItem(${i},'size',this.value)" /></div>
+            <div><label>متراژ / تعداد</label><input type="number" step="0.1" value="${it.meters}" oninput="updateEditTxItem(${i},'meters',this.value)" /></div>
+            <div><label>واحد</label><input type="text" value="${it.unit}" oninput="updateEditTxItem(${i},'unit',this.value)" /></div>
+            <div><label>فی فروش (ریال)</label><input type="text" inputmode="numeric" class="num-input" value="${it.sellPrice}" oninput="formatInputThousands(this); updateEditTxItem(${i},'sellPrice',this.value)" /></div>
+          </div>
+        </div>
+      `).join('');
     }
     function toggleEditPickPurchase(pid) {
       if (editSelectedPurchaseIds.has(pid)) editSelectedPurchaseIds.delete(pid);
@@ -1269,7 +1339,10 @@
     function updateEditTxPreview() {
       let buyTotal = 0;
       purchases.forEach(p => { if (editSelectedPurchaseIds.has(p.id)) buyTotal += Number(p.totalBuy) || 0; });
-      const sellTotal = parseNum(document.getElementById('editTxSellTotal').value);
+      let sellTotal = 0;
+      editTxDraftItems.forEach(it => { sellTotal += (parseFloat(it.meters) || 0) * parseNum(it.sellPrice); });
+      document.getElementById('editTxSellTotal').value = formatWithCommas(Math.round(sellTotal));
+
       const gross = sellTotal - buyTotal;
       const share20 = gross > 0 ? gross * OWNER_SHARE_RATE : 0;
       const net = gross - share20;
@@ -1286,7 +1359,17 @@
       if (newCust) { tx.customer = newCust; ensureCustomerSaved(newCust); }
       tx.date = document.getElementById('editTxDate').value.trim() || tx.date;
       tx.note = document.getElementById('editTxNote').value.trim();
-      tx.sellTotal = parseNum(document.getElementById('editTxSellTotal').value);
+
+      let totalMeters = 0, sellTotal = 0;
+      const updatedItems = editTxDraftItems.map(it => {
+        const m = parseFloat(it.meters) || 0, sp = parseNum(it.sellPrice);
+        totalMeters += m; sellTotal += m * sp;
+        return { size: (it.size || 'کالا').trim(), meters: m, unit: (it.unit || 'متر').trim(), buyPrice: 0, sellPrice: sp };
+      });
+      tx.items = updatedItems;
+      tx.meters = totalMeters;
+      tx.size = updatedItems.length === 1 ? updatedItems[0].size : `${updatedItems[0].size} (+${fmt(updatedItems.length - 1)} آیتم)`;
+      tx.sellTotal = sellTotal;
 
       const linkedNums = [], linkedIds = [];
       let buyTotal = 0;
@@ -1837,7 +1920,7 @@
         </div>`;
     }
 
-    /* ================== دانلود عکس (PNG) سازگار با آیفون / اندروید / دسکتاپ ================== */
+    /* ================== دانلود عکس (PNG) با کپی ثابت دسکتاپ تا در موبایل بریده نشود ================== */
     function closeImgPreviewModal() { document.getElementById('imgPreviewModal').classList.add('hidden'); }
     async function downloadInvoiceImage() {
       const paper = document.querySelector('#invoicePreviewContainer .inv-paper');
@@ -1850,16 +1933,28 @@
       const num = (document.getElementById('invNumber').value || '1').trim();
       const fileName = `${type}-${num}.png`;
 
+      // ساخت کپی با عرض ثابت 860px خارج از دید کاربر برای خروجی یک‌صفحه و تمیز روی موبایل
+      const clone = paper.cloneNode(true);
+      clone.classList.add('export-mode');
+      clone.style.position = 'fixed';
+      clone.style.left = '-9999px';
+      clone.style.top = '0';
+      clone.style.zIndex = '-1';
+      document.body.appendChild(clone);
+
       try {
-        const canvas = await html2canvas(paper, {
+        const canvas = await html2canvas(clone, {
           scale: 2,
+          width: 860,
+          windowWidth: 1000,
           useCORS: true,
           backgroundColor: '#faf7f2',
           logging: false
         });
+        document.body.removeChild(clone);
+
         const dataUrl = canvas.toDataURL('image/png');
 
-        // در آیفون/موبایل ابتدا از Share Sheet برای ذخیره یا ارسال مستقیم استفاده می‌کنیم
         if (navigator.canShare && canvas.toBlob) {
           canvas.toBlob(async (blob) => {
             if (!blob) return showImgPreviewFallback(dataUrl, fileName);
@@ -1869,7 +1964,6 @@
                 await navigator.share({ files: [file], title: fileName });
                 return;
               } catch (shareErr) {
-                // کاربر بست یا مرورگر اجازه نداد -> نمایش پیش‌نمایش
                 if (shareErr.name !== 'AbortError') showImgPreviewFallback(dataUrl, fileName);
               }
             } else {
@@ -1880,6 +1974,7 @@
           triggerDownloadOrPreview(dataUrl, fileName);
         }
       } catch (err) {
+        if (clone.parentNode) document.body.removeChild(clone);
         alert('خطا در تولید عکس فاکتور: ' + err.message);
       }
     }
@@ -1925,13 +2020,11 @@
         if (t.is20Paid || t.is10Paid) paid20All += share; else unpaid20All += share;
       });
 
-      // اصلاح فرمول حساب صاحب مغازه: همه فاکتورهای خرید به نام صاحب مغازه + فاکتورهای خرید ثبت‌شده + ۲۰٪ پرداخت‌نشده - پرداختی‌های شما
       const ownerClean = (ownerName || '').trim().toLowerCase();
       const ownerDirectPurchases = purchases
         .filter(p => (p.supplier || '').trim().toLowerCase() === ownerClean)
         .reduce((s, p) => s + Number(p.totalBuy || 0), 0);
       const allTxBuy = transactions.reduce((s, t) => s + Number(t.buyTotal || 0), 0);
-      // اگر فاکتور خرید مستقل برای صاحب مغازه ثبت شده باشد از آن استفاده می‌کنیم، وگرنه جمع کل خرید فاکتورهای فروش
       const ownerTotalBuy = Math.max(ownerDirectPurchases, allTxBuy);
 
       const ownerPaid = payments
@@ -1965,7 +2058,6 @@
           <td><button class="btn btn-danger" onclick="deletePurchase('${p.id}')">حذف</button></td>
         </tr>`).join('') || '<tr><td colspan="8" style="text-align:center; color:var(--muted);">هنوز فاکتور خریدی ثبت نشده است.</td></tr>';
 
-      // اصلاح فرمول مانده حساب مشتریان و تأمین‌کننده‌ها با لحاظ کردن فاکتورهای خرید
       const allParties = getAllKnownParties().map(p => p.name);
       document.getElementById('repCustomersBody').innerHTML = allParties.map(name => {
         const clean = name.trim().toLowerCase();
@@ -1976,7 +2068,6 @@
           .reduce((s, p) => s + Number(p.totalBuy || 0), 0);
         const totalIn = payments.filter(p => p.type === 'in' && (p.party || '').trim().toLowerCase() === clean).reduce((s, p) => s + Number(p.amount), 0);
         const totalOut = payments.filter(p => p.type === 'out' && (p.party || '').trim().toLowerCase() === clean).reduce((s, p) => s + Number(p.amount), 0);
-        // مثبت = او به شما بدهکار است | منفی = شما به او بدهکارید (او بستانکار است)
         const remain = (totalSell + totalOut) - (totalIn + totalBuyFromParty);
         const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         return `
