@@ -464,20 +464,80 @@
       .inv-bottom-grid { grid-template-columns: 1fr; }
     }
 
+    /* ================== چاپ تک‌صفحه A4 ================== */
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 5mm;
+      }
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
       }
-      body { background: #faf7f2 !important; padding: 0 !important; margin: 0 !important; }
+      html, body {
+        background: #faf7f2 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
       .sidebar, .page-topbar, .no-print, #tab-dashboard, #tab-newTx, #tab-transactions, #tab-customers, #settingsModal, #jdpModal {
         display: none !important;
       }
-      .app-shell, .main-area { display: block !important; padding: 0 !important; margin: 0 !important; }
-      #tab-invoice { display: block !important; }
-      .inv-paper { box-shadow: none !important; max-width: 100% !important; width: 100% !important; margin: 0 !important; }
-      @page { margin: 8mm; }
+      .app-shell, .main-area {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #tab-invoice {
+        display: block !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .inv-paper {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        border-radius: 8px !important;
+        zoom: 0.88;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .inv-header-wrap {
+        padding: 12px 16px !important;
+      }
+      .inv-body {
+        padding: 12px 16px 14px !important;
+      }
+      .inv-party-box {
+        padding: 7px 12px !important;
+        margin-bottom: 10px !important;
+      }
+      .inv-paper th, .inv-paper td {
+        padding: 5px 6px !important;
+        font-size: 0.78rem !important;
+      }
+      .inv-summary-strip {
+        padding: 6px 10px !important;
+        margin-top: 8px !important;
+      }
+      .inv-bottom-grid {
+        margin-top: 8px !important;
+        gap: 10px !important;
+      }
+      .inv-signs {
+        margin-top: 12px !important;
+        padding-top: 8px !important;
+      }
+      .inv-sign-box {
+        min-height: 70px !important;
+      }
+      .inv-sign-box img {
+        max-height: 60px !important;
+      }
     }
   </style>
 </head>
