@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سیستم حسابداری و صدور پیش‌فاکتور</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    .sync-status {
+      font-size: 0.78rem; padding: 6px 12px; border-radius: 999px;
+      background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .sync-status.offline { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 15px; border-radius: 10px; cursor: pointer; font-size: 0.86rem; font-weight: 500; transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .stat-card .label { color: var(--muted); font-size: 0.82rem; margin-bottom: 6px; }
+    .stat-card .value { font-size: 1.35rem; font-weight: 700; }
+    .stat-card .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    .card h2 { margin: 0 0 16px; font-size: 1.08rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.79rem; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font-size: 0.88rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 9px;
+      padding: 9px 16px; font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); padding: 5px 10px; font-size: 0.76rem; }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .tx-item-card {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px; position: relative;
+    }
+    .tx-item-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-size: 0.84rem; color: #60a5fa; font-weight: 700;
+    }
+    .preview-box {
+      background: #0f172a; border: 1px dashed var(--border); border-radius: 10px;
+      padding: 14px; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+    }
+    .preview-item span { display: block; font-size: 0.76rem; color: var(--muted); }
+    .preview-item strong { font-size: 0.98rem; color: #34d399; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; background: rgba(15,23,42,0.5); }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; cursor: pointer; display: inline-block; }
+    .badge-paid { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .badge-unpaid { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .badge-link { background: rgba(59,130,246,0.2); color: #60a5fa; font-family: monospace; }
+    .hidden { display: none !important; }
+    .text-green { color: #34d399; }
+    .text-amber { color: #fbbf24; }
+    .text-red { color: #f87171; }
+
+    /* ================== تقویم مدرن شمسی ================== */
+    .jdp-input-wrap { position: relative; }
+    .jdp-input-wrap input { cursor: pointer; padding-left: 34px; font-weight: 600; color: #60a5fa; }
+    .jdp-icon {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      pointer-events: none; font-size: 1rem; opacity: 0.85;
+    }
+    .jdp-overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.65); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px;
+    }
+    .jdp-card {
+      background: #1e293b; border: 1px solid #3b82f6; border-radius: 18px;
+      padding: 18px; width: 100%; max-width: 330px; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+      animation: jdpPop 0.16s ease-out;
+    }
+    @keyframes jdpPop { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .jdp-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .jdp-nav-btn {
+      background: #0f172a; color: #f1f5f9; border: 1px solid #334155;
+      width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 1rem; transition: 0.15s;
+    }
+    .jdp-nav-btn:hover { background: #3b82f6; border-color: #3b82f6; }
+    .jdp-title { display: flex; gap: 6px; align-items: center; flex: 1; justify-content: center; }
+    .jdp-title select {
+      padding: 5px 8px; font-size: 0.84rem; font-weight: 700; width: auto;
+      background: #0f172a; border-color: #334155; border-radius: 8px;
+    }
+    .jdp-weekdays, .jdp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+    .jdp-weekdays div { font-size: 0.74rem; color: #94a3b8; font-weight: 700; padding-bottom: 6px; }
+    .jdp-day {
+      height: 36px; display: flex; align-items: center; justify-content: center;
+      border-radius: 10px; font-size: 0.86rem; cursor: pointer; transition: 0.15s;
+      background: rgba(15,23,42,0.5); border: 1px solid transparent;
+    }
+    .jdp-day:hover { background: rgba(59,130,246,0.25); border-color: #3b82f6; }
+    .jdp-day.today { border-color: #10b981; color: #34d399; font-weight: 700; }
+    .jdp-day.selected { background: #3b82f6; color: #fff; font-weight: 800; box-shadow: 0 4px 12px rgba(59,130,246,0.45); }
+    .jdp-footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid #334155; }
+
+    /* ================== طراحی فاکتور و پیش‌فاکتور ================== */
+    .inv-paper-tara {
+      background: #faf7f0 !important;
+      color: #1c2431;
+      max-width: 850px;
+      margin: 0 auto;
+      padding: 36px 40px 28px;
+      border-radius: 8px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+      border: 1px solid #e2ddd2;
+    }
+    .tara-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 2px solid #1c2431;
+      margin-bottom: 26px;
+    }
+    .tara-brand-name {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #1c2431;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .tara-brand-sub {
+      font-size: 0.95rem;
+      color: #334155;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+    .tara-meta-wrap {
+      text-align: left;
+      min-width: 245px;
+    }
+    .tara-doc-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #1c2431;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .tara-meta-box {
+      background: #1c2431 !important;
+      color: #ffffff !important;
+      padding: 12px 18px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      line-height: 1.9;
+      text-align: center;
+    }
+    .tara-meta-box strong { font-weight: 700; }
+
+    .tara-party-section {
+      position: relative;
+      margin-top: 22px;
+      margin-bottom: 18px;
+    }
+    .tara-party-tab {
+      position: absolute;
+      top: -14px;
+      right: 16px;
+      background: #1c2431 !important;
+      color: #ffffff !important;
+      padding: 3px 16px;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 2;
+    }
+    .tara-party-card {
+      background: #f4efe4 !important;
+      border: 1px solid #d5cebf;
+      border-radius: 7px;
+      padding: 18px 18px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: #1e293b;
+      min-height: 54px;
+    }
+    .tara-party-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #1c2431;
+      min-width: 170px;
+    }
+    .tara-party-id {
+      font-size: 0.83rem;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .tara-party-contact {
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: #334155;
+      text-align: right;
+    }
+
+    .tara-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 22px;
+      font-size: 0.86rem;
+    }
+    .tara-table thead th {
+      background: #1c2431 !important;
+      color: #ffffff !important;
+      border: 1px solid #1c2431 !important;
+      padding: 11px 10px;
+      text-align: center;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tara-table tbody td {
+      border: 1px solid #d5cebf !important;
+      padding: 12px 10px;
+      color: #1c2431;
+      background: #fbf9f4 !important;
+      text-align: center;
+      white-space: normal;
+    }
+    .tara-table tbody tr:nth-child(even) td {
+      background: #f4efe4 !important;
+    }
+    .tara-table tbody td.desc-cell {
+      text-align: right;
+      font-weight: 500;
+    }
+
+    .tara-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      margin-top: 26px;
+      align-items: start;
+    }
+    .tara-payment-info {
+      font-size: 0.84rem;
+      line-height: 1.95;
+      color: #1c2431;
+      padding-top: 4px;
+    }
+    .tara-payment-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #1c2431;
+    }
+    .tara-totals-box { width: 100%; }
+    .tara-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      border-bottom: 1px solid #d5cebf;
+      font-size: 0.88rem;
+      color: #1c2431;
+    }
+    .tara-total-row strong { font-weight: 700; }
+    .tara-total-final {
+      background: #1c2431 !important;
+      color: #ffffff !important;
+      padding: 11px 16px;
+      border-radius: 6px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .tara-signs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: 30px;
+    }
+    .tara-sign-box {
+      border: 1px solid #d5cebf;
+      background: #fbf9f4 !important;
+      border-radius: 6px;
+      padding: 12px;
+      min-height: 118px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #1c2431;
+    }
+    .tara-sign-box img {
+      max-height: 80px;
+      max-width: 155px;
+      object-fit: contain;
+      display: block;
+      margin: 8px auto 0;
+    }
+
+    .tara-footer {
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid #d5cebf;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      body { background: #faf7f0 !important; padding: 0 !important; margin: 0 !important; }
+      header, .tabs, .no-print, #tab-dashboard, #tab-newTx, #tab-transactions, #tab-customers, #settingsModal, #jdpModal {
+        display: none !important;
+      }
+      #tab-invoice { display: block !important; }
+      .inv-paper-tara {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 18px 22px !important;
+      }
+      .container { max-width: 100% !important; padding: 0 !important; }
+      @page { margin: 8mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="appHeaderTitle">⚡ سیستم حسابداری و صدور پیش‌فاکتور</h1>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div id="syncStatus" class="sync-status">● در حال اتصال به گوگل شیت...</div>
+        <button class="btn btn-outline" onclick="openSettings()">⚙️ تنظیمات بکاپ، مهر و شبا</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('dashboard', this)">📊 داشبورد</button>
+      <button class="tab-btn" onclick="switchTab('newTx', this)">✂️ ثبت فاکتور (چندآیتمی)</button>
+      <button class="tab-btn" onclick="switchTab('invoice', this)">📄 پیش‌فاکتور و چاپ</button>
+      <button class="tab-btn" onclick="switchTab('transactions', this)">🧾 لیست فاکتورها</button>
+      <button class="tab-btn" onclick="switchTab('customers', this)">👥 مشتریان</button>
+    </div>
+
+    <!-- داشبورد -->
+    <section id="tab-dashboard">
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <strong>فیلتر ماه شمسی گزارش:</strong>
+          <span style="color:var(--muted); font-size:0.84rem; margin-right:8px;">(برای محاسبه سود و ۱۰٪ آخر ماه)</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="reportJMonth" style="width:140px;" onchange="renderAll()"></select>
+          <select id="reportJYear" style="width:110px;" onchange="renderAll()"></select>
+          <button class="btn btn-sm btn-outline" onclick="showAllMonths()">همه ماه‌ها</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="stat-card">
+          <div class="label">سود خالص شما (پس از کسر ۱۰٪)</div>
+          <div class="value text-green" id="statNetProfit">0 تومان</div>
+          <div class="sub" id="statGrossProfit">سود ناخالص: 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">متراژ / تعداد فروخته‌شده</div>
+          <div class="value" id="statMetersSold">0</div>
+          <div class="sub" id="statTxCount">0 فاکتور در این ماه</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">۱۰٪ صاحب مغازه (تسویه‌نشده)</div>
+          <div class="value text-red" id="statUnpaid10">0 تومان</div>
+          <div class="sub" id="statPaid10">پرداخت‌شده: 0 تومان</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">مجموع بدهی اصل خرید (پرداخت‌نشده)</div>
+          <div class="value text-amber" id="statUnpaidBuy">0 تومان</div>
+          <div class="sub" id="statCustomersCount">تعداد مشتریان: 0 نفر</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ثبت فاکتور جدید -->
+    <section id="tab-newTx" class="hidden">
+      <div class="card">
+        <h2>✂️ ثبت دوگانه فاکتور چندآیتمی (خرید ⇄ فروش به مشتری)</h2>
+        <form id="txForm" onsubmit="addTransaction(event)">
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div>
+              <label>تاریخ (شمسی)</label>
+              <div class="jdp-input-wrap" onclick="openJdp('txDate')">
+                <input type="text" id="txDate" readonly required placeholder="انتخاب تاریخ شمسی" />
+                <span class="jdp-icon">📅</span>
+              </div>
+            </div>
+            <div>
+              <label>نام مشتری (ذخیره خودکار در لیست مشتریان)</label>
+              <input type="text" id="txCustomer" list="customersDatalist" placeholder="نام مشتری را بنویسید یا انتخاب کنید" required />
+              <datalist id="customersDatalist"></datalist>
+            </div>
+            <div>
+              <label>کد لینک / شماره فاکتور (خودکار/دلخواه)</label>
+              <input type="text" id="txLinkCode" placeholder="خودکار ساخته می‌شود" />
+            </div>
+          </div>
+
+          <div id="txItemsContainer"></div>
+
+          <button type="button" class="btn btn-outline" style="width:100%; border-style:dashed; margin-bottom:14px;" onclick="addTxItemRow()">
+            ➕ افزودن آیتم جدید (کابل یا کالای دیگر)
+          </button>
+
+          <div style="margin-bottom:12px;">
+            <label>توضیحات فاکتور (اختیاری)</label>
+            <textarea id="txNote" rows="2" placeholder="توضیحات تحویل، برش یا یادداشت..."></textarea>
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-item"><span>جمع کل خرید (اصل پول صاحب مغازه)</span><strong id="prevBuy" style="color:#fbbf24;">0</strong></div>
+            <div class="preview-item"><span>جمع کل فروش (دریافتی از مشتری)</span><strong id="prevSell" style="color:#60a5fa;">0</strong></div>
+            <div class="preview-item"><span>سود ناخالص</span><strong id="prevGross">0</strong></div>
+            <div class="preview-item"><span>سهم ۱۰٪ صاحب مغازه (از سود)</span><strong id="prev10" style="color:#f87171;">0</strong></div>
+            <div class="preview-item"><span>سود خالص شما</span><strong id="prevNet">0</strong></div>
+          </div>
+
+          <button type="submit" class="btn btn-success">ثبت فاکتور + بکاپ خودکار</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- پیش‌فاکتور و چاپ -->
+    <section id="tab-invoice" class="hidden">
+      <div class="card no-print">
+        <h2>📄 صدور پیش‌فاکتور / صورتحساب فروش</h2>
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div>
+            <label>نوع سند</label>
+            <select id="invType" onchange="renderInvoicePreview()">
+              <option value="صورتحساب / فاکتور فروش">صورتحساب / فاکتور فروش</option>
+              <option value="پیش‌فاکتور فروش">پیش‌فاکتور فروش</option>
+              <option value="فاکتور فروش">فاکتور فروش</option>
+            </select>
+          </div>
+          <div>
+            <label>تاریخ صدور (شمسی)</label>
+            <div class="jdp-input-wrap" onclick="openJdp('invDate', renderInvoicePreview)">
+              <input type="text" id="invDate" readonly placeholder="انتخاب تاریخ" />
+              <span class="jdp-icon">📅</span>
+            </div>
+          </div>
+          <div>
+            <label>شماره فاکتور</label>
+            <input type="text" id="invNumber" value="" placeholder="مثلاً: ۱۴۰۵/۱۰۱" oninput="renderInvoicePreview()" />
+          </div>
+          <div>
+            <label>کد پیگیری</label>
+            <input type="text" id="invDocNum" value="" placeholder="اختیاری" oninput="renderInvoicePreview()" />
+          </div>
+          <div>
+            <label>نام خریدار / شرکت</label>
+            <input type="text" id="invCustomer" list="customersDatalist" placeholder="نام خریدار" oninput="onInvCustomerChange()" />
+          </div>
+          <div>
+            <label>شناسه ملی خریدار (اختیاری)</label>
+            <input type="text" id="invCustNationalId" placeholder="اختیاری" oninput="renderInvoicePreview()" />
+          </div>
+          <div>
+            <label>شماره تماس خریدار</label>
+            <input type="text" id="invCustPhone" placeholder="شماره تماس" oninput="renderInvoicePreview()" />
+          </div>
+          <div>
+            <label>نشانی خریدار</label>
+            <input type="text" id="invCustAddr" placeholder="نشانی خریدار" oninput="renderInvoicePreview()" />
+          </div>
+          <div>
+            <label>تخفیف کل فاکتور (تومان)</label>
+            <input type="number" id="invDiscountAmt" min="0" value="0" oninput="renderInvoicePreview()" />
+          </div>
+          <div>
+            <label>مالیات بر ارزش افزوده (تومان)</label>
+            <input type="number" id="invTaxAmt" min="0" value="0" oninput="renderInvoicePreview()" />
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <strong style="font-size:0.9rem;">➕ اقلام فاکتور</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" onclick="addInvItem()">+ افزودن ردیف</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="clearInvItems()">پاک کردن اقلام</button>
+            </div>
+          </div>
+          <div id="invItemsEditor" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+          <div style="flex:1; min-width:220px;">
+            <label>توضیحات تحویل / یادداشت (زیر اطلاعات حساب)</label>
+            <input type="text" id="invNote" placeholder="اختیاری" oninput="renderInvoicePreview()" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:18px;">
+            <button type="button" class="btn btn-warning" onclick="convertPreInvoiceToInvoice()">✅ تبدیل به فاکتور فروش و ذخیره</button>
+            <button type="button" class="btn btn-success" onclick="window.print()">🖨️ چاپ / ذخیره PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="invoicePreviewContainer"></div>
+    </section>
+
+    <!-- لیست فاکتورها -->
+    <section id="tab-transactions" class="hidden">
+      <div class="card">
+        <h2>🧾 تاریخچه فاکتورها و وضعیت پرداخت ۱۰٪ و خرید</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>کد لینک</th>
+                <th>تاریخ (شمسی)</th>
+                <th>مشتری</th>
+                <th>اقلام / سایز</th>
+                <th>جمع مقدار</th>
+                <th>توضیحات</th>
+                <th>خرید کل</th>
+                <th>فروش کل</th>
+                <th>۱۰٪ صاحب مغازه</th>
+                <th>سود خالص شما</th>
+                <th>وضعیت خرید</th>
+                <th>وضعیت ۱۰٪</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- مدیریت مشتریان -->
+    <section id="tab-customers" class="hidden">
+      <div class="card">
+        <h2>➕ افزودن مشتری جدید</h2>
+        <form id="customerForm" onsubmit="addCustomerManual(event)">
+          <div class="form-grid">
+            <div>
+              <label>نام مشتری / شرکت</label>
+              <input type="text" id="custName" required placeholder="نام مشتری" />
+            </div>
+            <div>
+              <label>شماره تماس (اختیاری)</label>
+              <input type="text" id="custPhone" placeholder="شماره تماس" />
+            </div>
+            <div>
+              <label>نشانی / توضیحات (اختیاری)</label>
+              <input type="text" id="custNote" placeholder="نشانی یا توضیحات" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="submit" class="btn" style="width:100%;">ذخیره مشتری</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>👥 لیست مشتریان ذخیره‌شده</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>نام مشتری</th><th>شماره تماس</th><th>آدرس / توضیحات</th><th>تعداد فاکتور</th><th>حذف</th></tr></thead>
+            <tbody id="customersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- مودال تقویم مدرن شمسی -->
+  <div id="jdpModal" class="jdp-overlay hidden" onclick="if(event.target===this) closeJdp()">
+    <div class="jdp-card">
+      <div class="jdp-header">
+        <button type="button" class="jdp-nav-btn" onclick="jdpShiftMonth(-1)" title="ماه قبل">‹</button>
+        <div class="jdp-title">
+          <select id="jdpMonthSelect" onchange="jdpRenderGrid()"></select>
+          <select id="jdpYearSelect" onchange="jdpRenderGrid()"></select>
+        </div>
+        <button type="button" class="jdp-nav-btn" onclick="jdpShiftMonth(1)" title="ماه بعد">›</button>
+      </div>
+      <div class="jdp-weekdays">
+        <div>ش</div><div>ی</div><div>د</div><div>س</div><div>چ</div><div>پ</div><div>ج</div>
+      </div>
+      <div class="jdp-days" id="jdpDaysGrid"></div>
+      <div class="jdp-footer">
+        <button type="button" class="btn btn-sm btn-success" onclick="jdpSelectToday()">امروز</button>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeJdp()">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال تنظیمات -->
+  <div id="settingsModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.75); display:flex; align-items:center; justify-content:center; padding:16px; z-index:99; overflow-y:auto;">
+    <div class="card" style="max-width:560px; width:100%; max-height:92vh; overflow-y:auto;">
+      <h2>⚙️ تنظیمات برند، فروشنده، حساب بانکی، مهر و بکاپ</h2>
+
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div>
+          <label>نام برند / سربرگ اصلی</label>
+          <input type="text" id="sellerBrandInput" placeholder="نام فروشگاه یا برند" />
+        </div>
+        <div>
+          <label>زیرتیتر فعالیت</label>
+          <input type="text" id="sellerSubInput" placeholder="توضیح کوتاه فعالیت" />
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div>
+          <label>نام شرکت فروشنده (در باکس فروشنده)</label>
+          <input type="text" id="sellerNameInput" placeholder="نام فروشنده / شرکت" />
+        </div>
+        <div>
+          <label>شناسه ملی فروشنده</label>
+          <input type="text" id="sellerNationalIdInput" placeholder="اختیاری" />
+        </div>
+      </div>
+
+      <label>شماره تماس و همراه فروشنده</label>
+      <input type="text" id="sellerPhoneInput" placeholder="شماره تماس" style="margin-bottom:10px;" />
+
+      <label>نشانی فروشنده</label>
+      <input type="text" id="sellerAddrInput" placeholder="نشانی کامل" style="margin-bottom:10px;" />
+
+      <label>متن شرایط پرداخت / شماره حساب</label>
+      <input type="text" id="paymentTermsInput" placeholder="شرایط پرداخت یا شماره حساب" style="margin-bottom:10px;" />
+
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div>
+          <label>شماره شبا</label>
+          <input type="text" id="shabaInput" placeholder="IR..." dir="ltr" style="text-align:left;" />
+        </div>
+        <div>
+          <label>آدرس وب‌سایت (فوتر)</label>
+          <input type="text" id="websiteInput" placeholder="اختیاری" dir="ltr" style="text-align:left;" />
+        </div>
+      </div>
+
+      <label>آپلود تصویر مهر و امضای فروشنده (PNG/JPG)</label>
+      <input type="file" id="stampFileInput" accept="image/*" onchange="handleStampUpload(event)" style="margin-bottom:6px;" />
+      <div id="stampPreviewBox" style="margin-bottom:12px; text-align:center;"></div>
+
+      <label>لینک Web App (Google Apps Script URL)</label>
+      <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:14px;" />
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeSettings()">بستن</button>
+        <button class="btn btn-success" onclick="saveSettings()">ذخیره و همگام‌سازی</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxMNK2bw_aYEJl0rapWGYjiB2upXfhBIkOVGwJnBdTnkdGo_D0mQQNkrMA6e0dHn6-wrA/exec';
+    const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+
+    function g2j(gy, gm, gd) {
+      const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      let jy = gy <= 1600 ? 0 : 979; gy -= gy <= 1600 ? 621 : 1600;
+      const gy2 = gm > 2 ? gy + 1 : gy;
+      let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+      jy += 33 * Math.floor(days / 12053); days %= 12053;
+      jy += 4 * Math.floor(days / 1461); days %= 1461;
+      jy += Math.floor((days - 1) / 365);
+      if (days > 365) days = (days - 1) % 365;
+      const jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+      const jd = 1 + (days < 186 ? (days % 31) : ((days - 186) % 30));
+      return [jy, jm, jd];
+    }
+    function j2g(jy, jm, jd) {
+      let gy = jy <= 979 ? 621 : 1600; jy -= jy <= 979 ? 0 : 979;
+      let days = (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + (jm < 7 ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+      gy += 400 * Math.floor(days / 146097); days %= 146097;
+      if (days > 36524) { gy += 100 * Math.floor(--days / 36524); days %= 36524; if (days >= 365) days++; }
+      gy += 4 * Math.floor(days / 1461); days %= 1461;
+      gy += Math.floor((days - 1) / 365); if (days > 365) days = (days - 1) % 365;
+      let gd = days + 1;
+      const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 0; for (gm = 0; gm < 13 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
+      return [gy, gm, gd];
+    }
+    const isJalaliLeap = (jy) => {
+      const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+      let jp = breaks[0], jump = 0, leap = 0, n = 0;
+      for (let i = 1; i < breaks.length; i++) {
+        const jm = breaks[i]; jump = jm - jp;
+        if (jy < jm) { n = jy - jp; break; }
+        jp = jm;
+      }
+      if (jump - n < 6) n = n - jump + Math.floor((jump + 4) / 33) * 33;
+      leap = (((n + 1) % 33) - 1) % 4;
+      if (leap === -1) leap = 4;
+      return leap === 0;
+    };
+    const jalaliMonthLength = (jy, jm) => jm <= 6 ? 31 : (jm <= 11 ? 30 : (isJalaliLeap(jy) ? 30 : 29));
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const getTodayJalaliArr = () => { const d = new Date(); return g2j(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
+    const formatJDate = (y, m, d) => `${y}/${pad2(m)}/${pad2(d)}`;
+    const getTodayJalaliStr = () => { const [y, m, d] = getTodayJalaliArr(); return formatJDate(y, m, d); };
+    const toJalaliDisplay = (dateStr) => {
+      if (!dateStr) return '-';
+      const s = String(dateStr).trim();
+      if (s.includes('/')) return s;
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+        const [y, m, d] = s.slice(0, 10).split('-').map(Number);
+        if (y > 1700) { const [jy, jm, jd] = g2j(y, m, d); return formatJDate(jy, jm, jd); }
+        return `${y}/${pad2(m)}/${pad2(d)}`;
+      }
+      return s;
+    };
+    const fmt = (n) => Math.round(n || 0).toLocaleString('fa-IR');
+    const fmtRowIdx = (n) => String(n).padStart(2, '0').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+    let jdpTargetId = null, jdpCallback = null, jdpCurY = 1405, jdpCurM = 10;
+    function openJdp(inputId, cb = null) {
+      jdpTargetId = inputId; jdpCallback = cb;
+      const val = document.getElementById(inputId).value.trim();
+      if (val && /^\d{4}\/\d{2}\/\d{2}$/.test(val)) {
+        const [y, m] = val.split('/').map(Number); jdpCurY = y; jdpCurM = m;
+      } else {
+        const [ty, tm] = getTodayJalaliArr(); jdpCurY = ty; jdpCurM = tm;
+      }
+      document.getElementById('jdpMonthSelect').innerHTML = J_MONTHS.map((mn, i) => `<option value="${i+1}" ${i+1===jdpCurM?'selected':''}>${mn}</option>`).join('');
+      const [ty] = getTodayJalaliArr();
+      let yHtml = '';
+      for (let y = ty - 5; y <= ty + 5; y++) yHtml += `<option value="${y}" ${y===jdpCurY?'selected':''}>${y}</option>`;
+      document.getElementById('jdpYearSelect').innerHTML = yHtml;
+      jdpRenderGrid();
+      document.getElementById('jdpModal').classList.remove('hidden');
+    }
+    function closeJdp() { document.getElementById('jdpModal').classList.add('hidden'); }
+    function jdpShiftMonth(delta) {
+      jdpCurM += delta;
+      if (jdpCurM < 1) { jdpCurM = 12; jdpCurY--; }
+      if (jdpCurM > 12) { jdpCurM = 1; jdpCurY++; }
+      document.getElementById('jdpMonthSelect').value = jdpCurM;
+      document.getElementById('jdpYearSelect').value = jdpCurY;
+      jdpRenderGrid();
+    }
+    function jdpRenderGrid() {
+      jdpCurM = Number(document.getElementById('jdpMonthSelect').value);
+      jdpCurY = Number(document.getElementById('jdpYearSelect').value);
+      const [gy, gm, gd] = j2g(jdpCurY, jdpCurM, 1);
+      const jsDay = new Date(gy, gm - 1, gd).getDay();
+      const startOffset = (jsDay + 1) % 7;
+      const daysCount = jalaliMonthLength(jdpCurY, jdpCurM);
+      const [ty, tm, td] = getTodayJalaliArr();
+      const selectedVal = document.getElementById(jdpTargetId).value.trim();
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysCount; d++) {
+        const str = formatJDate(jdpCurY, jdpCurM, d);
+        html += `<div class="jdp-day ${(jdpCurY===ty&&jdpCurM===tm&&d===td)?'today':''} ${str===selectedVal?'selected':''}" onclick="jdpPick('${str}')">${d}</div>`;
+      }
+      document.getElementById('jdpDaysGrid').innerHTML = html;
+    }
+    function jdpPick(str) { document.getElementById(jdpTargetId).value = str; closeJdp(); if (typeof jdpCallback === 'function') jdpCallback(); }
+    function jdpSelectToday() { jdpPick(getTodayJalaliStr()); }
+
+    // اطلاعات خام و مستقل (بدون داده پیش‌فرض)
+    let transactions = JSON.parse(localStorage.getItem('partner_tx_v1')) || [];
+    let customers = JSON.parse(localStorage.getItem('partner_customers_v1')) || [];
+    let sheetUrl = localStorage.getItem('partner_sheet_url') || DEFAULT_SHEET_URL;
+    let sellerBrand = localStorage.getItem('partner_seller_brand') || '';
+    let sellerSub = localStorage.getItem('partner_seller_sub') || '';
+    let sellerName = localStorage.getItem('partner_seller_name') || '';
+    let sellerNationalId = localStorage.getItem('partner_seller_nid') || '';
+    let sellerPhone = localStorage.getItem('partner_seller_phone') || '';
+    let sellerAddr = localStorage.getItem('partner_seller_addr') || '';
+    let paymentTerms = localStorage.getItem('partner_payment_terms') || '';
+    let shabaNumber = localStorage.getItem('partner_shaba') || '';
+    let websiteUrl = localStorage.getItem('partner_website') || '';
+    let stampDataUrl = localStorage.getItem('partner_stamp_img') || '';
+
+    let txDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '' }];
+    let invItems = [];
+
+    function initReportFilter() {
+      const [ty, tm] = getTodayJalaliArr();
+      document.getElementById('reportJMonth').innerHTML =
+        `<option value="">همه ماه‌ها</option>` +
+        J_MONTHS.map((m, i) => `<option value="${pad2(i+1)}" ${i+1===tm?'selected':''}>${m}</option>`).join('');
+      let yHtml = `<option value="">همه سال‌ها</option>`;
+      for (let y = ty - 3; y <= ty + 2; y++) yHtml += `<option value="${y}" ${y===ty?'selected':''}>${y}</option>`;
+      document.getElementById('reportJYear').innerHTML = yHtml;
+    }
+    function showAllMonths() {
+      document.getElementById('reportJMonth').value = '';
+      document.getElementById('reportJYear').value = '';
+      renderAll();
+    }
+
+    function init() {
+      const todayJ = getTodayJalaliStr();
+      document.getElementById('txDate').value = todayJ;
+      document.getElementById('invDate').value = todayJ;
+      document.getElementById('appHeaderTitle').textContent = sellerBrand
+        ? `⚡ ${sellerBrand} | حسابداری و صدور پیش‌فاکتور`
+        : '⚡ سیستم حسابداری و صدور پیش‌فاکتور';
+      initReportFilter();
+      renderTxDraftItems();
+      renderInvItemsEditor();
+      renderInvoicePreview();
+      if (sheetUrl) loadFromSheet();
+      else renderAll();
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + id).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (id === 'invoice') { renderInvItemsEditor(); renderInvoicePreview(); }
+    }
+
+    function addTxItemRow() {
+      txDraftItems.push({ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '' });
+      renderTxDraftItems(); updatePreview();
+    }
+    function removeTxItemRow(idx) {
+      if (txDraftItems.length <= 1) return;
+      txDraftItems.splice(idx, 1); renderTxDraftItems(); updatePreview();
+    }
+    function updateTxDraft(idx, field, val) {
+      txDraftItems[idx][field] = val; updatePreview();
+    }
+    function renderTxDraftItems() {
+      document.getElementById('txItemsContainer').innerHTML = txDraftItems.map((it, i) => `
+        <div class="tx-item-card">
+          <div class="tx-item-head">
+            <span>آیتم شماره ${fmt(i + 1)}</span>
+            ${txDraftItems.length > 1 ? `<button type="button" class="btn btn-danger" onclick="removeTxItemRow(${i})">حذف ردیف</button>` : ''}
+          </div>
+          <div class="form-grid">
+            <div><label>سایز کابل / شرح کالا</label><input type="text" value="${it.size}" placeholder="شرح کالا" required oninput="updateTxDraft(${i},'size',this.value)" /></div>
+            <div><label>متراژ / تعداد</label><input type="number" step="0.1" value="${it.meters}" placeholder="مقدار" required oninput="updateTxDraft(${i},'meters',this.value)" /></div>
+            <div><label>واحد</label><input type="text" value="${it.unit}" placeholder="متر / عدد" oninput="updateTxDraft(${i},'unit',this.value)" /></div>
+            <div><label>فی خرید هر واحد (تومان)</label><input type="number" value="${it.buyPrice}" placeholder="تومان" required oninput="updateTxDraft(${i},'buyPrice',this.value)" /></div>
+            <div><label>فی فروش هر واحد (تومان)</label><input type="number" value="${it.sellPrice}" placeholder="تومان" required oninput="updateTxDraft(${i},'sellPrice',this.value)" /></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updatePreview() {
+      let buyTotal = 0, sellTotal = 0;
+      txDraftItems.forEach(it => {
+        const m = parseFloat(it.meters) || 0;
+        buyTotal += m * (parseFloat(it.buyPrice) || 0);
+        sellTotal += m * (parseFloat(it.sellPrice) || 0);
+      });
+      const gross = sellTotal - buyTotal, share10 = gross > 0 ? gross * 0.10 : 0, net = gross - share10;
+      document.getElementById('prevBuy').textContent = fmt(buyTotal) + ' ت';
+      document.getElementById('prevSell').textContent = fmt(sellTotal) + ' ت';
+      document.getElementById('prevGross').textContent = fmt(gross) + ' ت';
+      document.getElementById('prev10').textContent = fmt(share10) + ' ت';
+      document.getElementById('prevNet').textContent = fmt(net) + ' ت';
+    }
+
+    function addTransaction(e) {
+      e.preventDefault();
+      const customer = document.getElementById('txCustomer').value.trim();
+      ensureCustomerSaved(customer);
+      const note = document.getElementById('txNote').value.trim();
+      const jDate = document.getElementById('txDate').value.trim() || getTodayJalaliStr();
+
+      let totalMeters = 0, buyTotal = 0, sellTotal = 0;
+      const items = txDraftItems.map(it => {
+        const m = parseFloat(it.meters) || 0, bp = parseFloat(it.buyPrice) || 0, sp = parseFloat(it.sellPrice) || 0;
+        totalMeters += m; buyTotal += m * bp; sellTotal += m * sp;
+        return { size: it.size.trim(), meters: m, unit: (it.unit || 'متر').trim(), buyPrice: bp, sellPrice: sp };
+      });
+      const grossProfit = sellTotal - buyTotal, ownerShare10 = grossProfit > 0 ? grossProfit * 0.10 : 0, netProfit = grossProfit - ownerShare10;
+      const summarySize = items.length === 1 ? items[0].size : `${items[0].size} (+${fmt(items.length - 1)} آیتم)`;
+
+      transactions.unshift({
+        id: 'TX-' + Date.now(), date: jDate, customer, note, items, size: summarySize, meters: totalMeters,
+        buyTotal, sellTotal, grossProfit, ownerShare10, netProfit,
+        is10Paid: false, isBuyPaid: false,
+        linkCode: document.getElementById('txLinkCode').value.trim() || ('F-' + (transactions.length + 101))
+      });
+
+      txDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '', sellPrice: '' }];
+      e.target.reset();
+      document.getElementById('txDate').value = getTodayJalaliStr();
+      renderTxDraftItems(); updatePreview(); renderAll(); syncToSheet();
+      alert('فاکتور با موفقیت ثبت و ذخیره شد.');
+    }
+
+    function convertPreInvoiceToInvoice() {
+      if (invItems.length === 0) return alert('هیچ آیتمی در پیش‌فاکتور وجود ندارد.');
+      const customer = document.getElementById('invCustomer').value.trim();
+      if (!customer) return alert('لطفاً نام خریدار را وارد کنید.');
+      ensureCustomerSaved(customer, document.getElementById('invCustPhone').value.trim(), document.getElementById('invCustAddr').value.trim());
+
+      document.getElementById('invType').value = 'صورتحساب / فاکتور فروش';
+      const linkCode = document.getElementById('invNumber').value.trim() || ('F-' + (transactions.length + 101));
+      const note = document.getElementById('invNote').value.trim();
+      const jDate = document.getElementById('invDate').value.trim() || getTodayJalaliStr();
+
+      let totalQty = 0, sellTotal = 0;
+      const items = invItems.map(it => {
+        const qty = Number(it.qty) || 0, price = Number(it.price) || 0, disc = Number(it.disc) || 0;
+        const lineFinal = Math.max(0, (qty * price) - disc);
+        totalQty += qty; sellTotal += lineFinal;
+        return { size: it.desc || 'کالا', meters: qty, unit: it.unit || 'عدد', buyPrice: 0, sellPrice: qty > 0 ? lineFinal / qty : 0 };
+      });
+      const discAmtInput = parseFloat(document.getElementById('invDiscountAmt').value) || 0;
+      const taxAmtInput = parseFloat(document.getElementById('invTaxAmt').value) || 0;
+      const finalSellTotal = Math.max(0, sellTotal - discAmtInput + taxAmtInput);
+      const summarySize = items.length === 1 ? items[0].size : `${items[0].size} (+${fmt(items.length - 1)} آیتم)`;
+
+      transactions.unshift({
+        id: 'TX-' + Date.now(), date: jDate, customer, note, items, size: summarySize, meters: totalQty,
+        buyTotal: 0, sellTotal: finalSellTotal, grossProfit: finalSellTotal,
+        ownerShare10: finalSellTotal > 0 ? finalSellTotal * 0.10 : 0,
+        netProfit: finalSellTotal > 0 ? finalSellTotal * 0.90 : 0,
+        is10Paid: false, isBuyPaid: false, linkCode
+      });
+
+      renderAll(); renderInvoicePreview(); syncToSheet();
+      alert('پیش‌فاکتور با موفقیت به «صورتحساب / فاکتور فروش» تبدیل و ذخیره شد!');
+    }
+
+    function openTxInInvoice(id) {
+      const tx = transactions.find(t => t.id === id);
+      if (!tx) return;
+      document.getElementById('invType').value = 'صورتحساب / فاکتور فروش';
+      document.getElementById('invCustomer').value = tx.customer;
+      document.getElementById('invNumber').value = tx.linkCode;
+      document.getElementById('invNote').value = tx.note || '';
+      document.getElementById('invDate').value = toJalaliDisplay(tx.date);
+      onInvCustomerChange();
+
+      invItems = (tx.items && tx.items.length > 0)
+        ? tx.items.map(it => ({ desc: `${it.size}`, qty: Number(it.meters) || 0, unit: it.unit || 'متر', price: Number(it.sellPrice) || 0, disc: 0 }))
+        : [{ desc: `${tx.size}`, qty: Number(tx.meters) || 0, unit: 'متر', price: Number(tx.sellPrice) || 0, disc: 0 }];
+      switchTab('invoice', document.querySelectorAll('.tab-btn')[2]);
+    }
+
+    function openSettings() {
+      document.getElementById('sheetUrlInput').value = sheetUrl;
+      document.getElementById('sellerBrandInput').value = sellerBrand;
+      document.getElementById('sellerSubInput').value = sellerSub;
+      document.getElementById('sellerNameInput').value = sellerName;
+      document.getElementById('sellerNationalIdInput').value = sellerNationalId;
+      document.getElementById('sellerPhoneInput').value = sellerPhone;
+      document.getElementById('sellerAddrInput').value = sellerAddr;
+      document.getElementById('paymentTermsInput').value = paymentTerms;
+      document.getElementById('shabaInput').value = shabaNumber;
+      document.getElementById('websiteInput').value = websiteUrl;
+      renderStampPreview();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function handleStampUpload(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) { stampDataUrl = evt.target.result; localStorage.setItem('partner_stamp_img', stampDataUrl); renderStampPreview(); renderInvoicePreview(); };
+      reader.readAsDataURL(file);
+    }
+    function clearStamp() { stampDataUrl = ''; localStorage.removeItem('partner_stamp_img'); renderStampPreview(); renderInvoicePreview(); }
+    function renderStampPreview() {
+      document.getElementById('stampPreviewBox').innerHTML = stampDataUrl
+        ? `<img src="${stampDataUrl}" style="max-height:80px; border-radius:6px; background:#fff; padding:4px;" /><br><button type="button" class="btn btn-danger" style="margin-top:6px;" onclick="clearStamp()">حذف مهر</button>`
+        : `<span style="font-size:0.78rem; color:var(--muted);">هنوز مهری آپلود نشده است.</span>`;
+    }
+    function saveSettings() {
+      sheetUrl = document.getElementById('sheetUrlInput').value.trim() || DEFAULT_SHEET_URL;
+      sellerBrand = document.getElementById('sellerBrandInput').value.trim();
+      sellerSub = document.getElementById('sellerSubInput').value.trim();
+      sellerName = document.getElementById('sellerNameInput').value.trim();
+      sellerNationalId = document.getElementById('sellerNationalIdInput').value.trim();
+      sellerPhone = document.getElementById('sellerPhoneInput').value.trim();
+      sellerAddr = document.getElementById('sellerAddrInput').value.trim();
+      paymentTerms = document.getElementById('paymentTermsInput').value.trim();
+      shabaNumber = document.getElementById('shabaInput').value.trim();
+      websiteUrl = document.getElementById('websiteInput').value.trim();
+
+      localStorage.setItem('partner_sheet_url', sheetUrl);
+      localStorage.setItem('partner_seller_brand', sellerBrand);
+      localStorage.setItem('partner_seller_sub', sellerSub);
+      localStorage.setItem('partner_seller_name', sellerName);
+      localStorage.setItem('partner_seller_nid', sellerNationalId);
+      localStorage.setItem('partner_seller_phone', sellerPhone);
+      localStorage.setItem('partner_seller_addr', sellerAddr);
+      localStorage.setItem('partner_payment_terms', paymentTerms);
+      localStorage.setItem('partner_shaba', shabaNumber);
+      localStorage.setItem('partner_website', websiteUrl);
+
+      document.getElementById('appHeaderTitle').textContent = sellerBrand
+        ? `⚡ ${sellerBrand} | حسابداری و صدور پیش‌فاکتور`
+        : '⚡ سیستم حسابداری و صدور پیش‌فاکتور';
+      closeSettings(); renderInvoicePreview(); if (sheetUrl) syncToSheet();
+    }
+
+    function updateStatus(msg, online) {
+      const el = document.getElementById('syncStatus');
+      el.textContent = msg; el.className = 'sync-status' + (online ? '' : ' offline');
+    }
+    async function loadFromSheet() {
+      try {
+        updateStatus('● در حال دریافت از گوگل شیت...', true);
+        const res = await fetch(sheetUrl); const data = await res.json();
+        if (data.status === 'ok') {
+          if (data.transactions) { transactions = data.transactions; transactions.forEach(t => ensureCustomerSaved(t.customer)); }
+          saveLocal(); updateStatus('● متصل به گوگل شیت', true);
+        }
+      } catch (e) { updateStatus('● خطا در اتصال (ذخیره محلی فعال)', false); }
+      renderAll();
+    }
+    async function syncToSheet() {
+      saveLocal(); if (!sheetUrl) return;
+      try {
+        updateStatus('● در حال بکاپ در گوگل شیت...', true);
+        await fetch(sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'syncAll', transactions }) });
+        updateStatus('● بکاپ خودکار ذخیره شد', true);
+      } catch (e) { updateStatus('● خطا در بکاپ آنلاین', false); }
+    }
+    function saveLocal() {
+      localStorage.setItem('partner_tx_v1', JSON.stringify(transactions));
+      localStorage.setItem('partner_customers_v1', JSON.stringify(customers));
+    }
+    function ensureCustomerSaved(name, phone = '', note = '') {
+      const clean = (name || '').trim(); if (!clean) return;
+      const existing = customers.find(c => c.name === clean);
+      if (!existing) { customers.push({ name: clean, phone, note }); saveLocal(); }
+      else { if (phone && !existing.phone) existing.phone = phone; if (note && !existing.note) existing.note = note; saveLocal(); }
+    }
+    function addCustomerManual(e) {
+      e.preventDefault();
+      const name = document.getElementById('custName').value.trim(), phone = document.getElementById('custPhone').value.trim(), note = document.getElementById('custNote').value.trim();
+      if (!name) return;
+      const existing = customers.find(c => c.name === name);
+      if (existing) { existing.phone = phone; existing.note = note; } else { customers.push({ name, phone, note }); }
+      e.target.reset(); saveLocal(); renderAll();
+    }
+    function deleteCustomer(name) { customers = customers.filter(c => c.name !== name); saveLocal(); renderAll(); }
+    function onInvCustomerChange() {
+      const name = document.getElementById('invCustomer').value.trim(), found = customers.find(c => c.name === name);
+      if (found) { if (found.phone) document.getElementById('invCustPhone').value = found.phone; if (found.note) document.getElementById('invCustAddr').value = found.note; }
+      renderInvoicePreview();
+    }
+    function addInvItem() { invItems.push({ desc: '', qty: 1, unit: 'عدد', price: 0, disc: 0 }); renderInvItemsEditor(); renderInvoicePreview(); }
+    function removeInvItem(idx) { invItems.splice(idx, 1); renderInvItemsEditor(); renderInvoicePreview(); }
+    function clearInvItems() { invItems = []; renderInvItemsEditor(); renderInvoicePreview(); }
+    function updateInvItem(idx, field, val) {
+      if (field === 'qty' || field === 'price' || field === 'disc') invItems[idx][field] = parseFloat(val) || 0;
+      else invItems[idx][field] = val;
+      renderInvoicePreview();
+    }
+    function renderInvItemsEditor() {
+      document.getElementById('invItemsEditor').innerHTML = invItems.map((it, i) => `
+        <div style="display:grid; grid-template-columns: 2.2fr 0.65fr 0.65fr 1fr 0.9fr auto; gap:7px; align-items:center;">
+          <input type="text" value="${it.desc}" placeholder="شرح کالا یا خدمات" oninput="updateInvItem(${i},'desc',this.value)" />
+          <input type="number" step="0.1" value="${it.qty}" placeholder="مقدار" oninput="updateInvItem(${i},'qty',this.value)" />
+          <input type="text" value="${it.unit}" placeholder="واحد" oninput="updateInvItem(${i},'unit',this.value)" />
+          <input type="number" value="${it.price}" placeholder="قیمت واحد" oninput="updateInvItem(${i},'price',this.value)" />
+          <input type="number" value="${it.disc || 0}" placeholder="تخفیف (کل ردیف)" oninput="updateInvItem(${i},'disc',this.value)" />
+          <button type="button" class="btn btn-danger" onclick="removeInvItem(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderInvoicePreview() {
+      const type = document.getElementById('invType').value;
+      const num = document.getElementById('invNumber').value.trim();
+      const trackCode = document.getElementById('invDocNum').value.trim();
+      const invDateStr = document.getElementById('invDate').value.trim() || getTodayJalaliStr();
+      const cust = document.getElementById('invCustomer').value.trim();
+      const custNid = document.getElementById('invCustNationalId').value.trim();
+      const custPhone = document.getElementById('invCustPhone').value.trim();
+      const custAddr = document.getElementById('invCustAddr').value.trim();
+      const invDiscInput = parseFloat(document.getElementById('invDiscountAmt').value) || 0;
+      const invTaxInput = parseFloat(document.getElementById('invTaxAmt').value) || 0;
+      const note = document.getElementById('invNote').value.trim();
+
+      let subtotalRaw = 0, totalRowDisc = 0;
+      const rowsHtml = invItems.map((it, idx) => {
+        const qty = Number(it.qty) || 0;
+        const price = Number(it.price) || 0;
+        const disc = Number(it.disc) || 0;
+        const rawTotal = qty * price;
+        const lineFinal = Math.max(0, rawTotal - disc);
+        subtotalRaw += rawTotal;
+        totalRowDisc += disc;
+        return `
+          <tr>
+            <td>${fmtRowIdx(idx + 1)}</td>
+            <td class="desc-cell">${it.desc || '-'}</td>
+            <td>${fmt(qty)} ${it.unit || ''}</td>
+            <td>${fmt(price)}</td>
+            <td>${disc > 0 ? fmt(disc) : '—'}</td>
+            <td style="font-weight:700;">${fmt(lineFinal)}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="6" style="padding:18px; color:#64748b;">هنوز ردیفی اضافه نشده است.</td></tr>`;
+
+      const totalDiscount = totalRowDisc + invDiscInput;
+      const finalPayable = Math.max(0, subtotalRaw - totalDiscount + invTaxInput);
+
+      document.getElementById('invoicePreviewContainer').innerHTML = `
+        <div class="inv-paper-tara">
+          <div class="tara-header">
+            <div>
+              <h2 class="tara-brand-name">${sellerBrand || ''}</h2>
+              ${sellerSub ? `<div class="tara-brand-sub">${sellerSub}</div>` : ''}
+            </div>
+            <div class="tara-meta-wrap">
+              <div class="tara-doc-title">${type}</div>
+              <div class="tara-meta-box">
+                <div>شماره فاکتور: <strong>${num || '—'}</strong></div>
+                <div>تاریخ صدور: <strong>${invDateStr}</strong></div>
+                <div>کد پیگیری: <strong>${trackCode || '—'}</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tara-party-section">
+            <div class="tara-party-tab">فروشنده</div>
+            <div class="tara-party-card">
+              <div class="tara-party-name">${sellerName || ''}</div>
+              ${sellerNationalId ? `<div class="tara-party-id">شناسه ملی: <strong>${sellerNationalId}</strong></div>` : ''}
+              <div class="tara-party-contact">
+                ${sellerAddr ? `<div>نشانی: ${sellerAddr}</div>` : ''}
+                ${sellerPhone ? `<div>${sellerPhone}</div>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="tara-party-section">
+            <div class="tara-party-tab">خریدار</div>
+            <div class="tara-party-card">
+              <div class="tara-party-name">${cust || ''}</div>
+              ${custNid ? `<div class="tara-party-id">شناسه ملی: <strong>${custNid}</strong></div>` : ''}
+              <div class="tara-party-contact">
+                ${custAddr ? `<div>نشانی: ${custAddr}</div>` : ''}
+                ${custPhone ? `<div>تلفن: ${custPhone}</div>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <table class="tara-table">
+            <thead>
+              <tr>
+                <th style="width:58px;">ردیف</th>
+                <th>شرح کالا یا خدمات</th>
+                <th style="width:110px;">مقدار / واحد</th>
+                <th style="width:130px;">قیمت واحد (تومان)</th>
+                <th style="width:105px;">تخفیف</th>
+                <th style="width:135px;">مبلغ کل (تومان)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+
+          <div class="tara-bottom-grid">
+            <div class="tara-payment-info">
+              <div class="tara-payment-title">شرایط پرداخت و اطلاعات حساب</div>
+              ${paymentTerms ? `<div>${paymentTerms}</div>` : ''}
+              ${shabaNumber ? `<div>شماره شبا: <span dir="ltr" style="font-family:monospace; font-weight:700;">${shabaNumber}</span></div>` : ''}
+              ${note ? `<div>توضیحات: ${note}</div>` : ''}
+            </div>
+            <div class="tara-totals-box">
+              <div class="tara-total-row"><span>جمع کل اقلام:</span><strong>${fmt(subtotalRaw)} تومان</strong></div>
+              <div class="tara-total-row"><span>تخفیف کل:</span><strong>${fmt(totalDiscount)} تومان</strong></div>
+              <div class="tara-total-row"><span>مالیات بر ارزش افزوده:</span><strong>${fmt(invTaxInput)} تومان</strong></div>
+              <div class="tara-total-final"><span>مبلغ قابل پرداخت:</span><span>${fmt(finalPayable)} تومان</span></div>
+            </div>
+          </div>
+
+          <div class="tara-signs">
+            <div class="tara-sign-box">
+              مهر و امضای فروشنده (صادرکننده)
+              ${stampDataUrl ? `<img src="${stampDataUrl}" alt="مهر فروشنده" />` : ''}
+            </div>
+            <div class="tara-sign-box">
+              مهر و امضای خریدار (تحویل‌گیرنده)
+            </div>
+          </div>
+
+          <div class="tara-footer">
+            از حسن انتخاب و همکاری شما صمیمانه سپاسگزاریم${websiteUrl ? ` | وب‌سایت: <span dir="ltr">${websiteUrl}</span>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function toggleStatus(id, field) { const tx = transactions.find(t => t.id === id); if (tx) { tx[field] = !tx[field]; renderAll(); syncToSheet(); } }
+    function deleteTx(id) { if (!confirm('این فاکتور حذف شود؟')) return; const idx = transactions.findIndex(t => t.id === id); if (idx === -1) return; transactions.splice(idx, 1); renderAll(); syncToSheet(); }
+
+    function renderAll() {
+      const fYear = document.getElementById('reportJYear').value;
+      const fMonth = document.getElementById('reportJMonth').value;
+      const filteredTx = transactions.filter(t => {
+        const jd = toJalaliDisplay(t.date);
+        const [jy, jm] = jd.split('/');
+        if (fYear && jy !== fYear) return false;
+        if (fMonth && jm !== fMonth) return false;
+        return true;
+      });
+
+      let net = 0, gross = 0, meters = 0, unpaid10 = 0, paid10 = 0, unpaidBuy = 0;
+      filteredTx.forEach(t => {
+        net += Number(t.netProfit); gross += Number(t.grossProfit); meters += Number(t.meters);
+        if (t.is10Paid) paid10 += Number(t.ownerShare10); else unpaid10 += Number(t.ownerShare10);
+        if (!t.isBuyPaid) unpaidBuy += Number(t.buyTotal);
+      });
+
+      document.getElementById('statNetProfit').textContent = fmt(net) + ' تومان';
+      document.getElementById('statGrossProfit').textContent = 'سود ناخالص: ' + fmt(gross) + ' تومان';
+      document.getElementById('statMetersSold').textContent = fmt(meters);
+      document.getElementById('statTxCount').textContent = fmt(filteredTx.length) + ' فاکتور در این بازه';
+      document.getElementById('statUnpaid10').textContent = fmt(unpaid10) + ' تومان';
+      document.getElementById('statPaid10').textContent = 'پرداخت‌شده: ' + fmt(paid10) + ' تومان';
+      document.getElementById('statUnpaidBuy').textContent = fmt(unpaidBuy) + ' تومان';
+      document.getElementById('statCustomersCount').textContent = 'تعداد مشتریان: ' + fmt(customers.length) + ' نفر';
+
+      document.getElementById('customersDatalist').innerHTML = customers.map(c => `<option value="${c.name}"></option>`).join('');
+      document.getElementById('customersTableBody').innerHTML = customers.map(c => {
+        const count = transactions.filter(t => t.customer === c.name).length;
+        return `<tr><td><strong>${c.name}</strong></td><td dir="ltr">${c.phone || '-'}</td><td style="color:var(--muted);">${c.note || '-'}</td><td>${fmt(count)} فاکتور</td><td><button class="btn btn-danger" onclick="deleteCustomer('${c.name.replace(/'/g,"\\'")}')">حذف</button></td></tr>`;
+      }).join('') || '<tr><td colspan="5" style="text-align:center; color:var(--muted);">هنوز مشتری ذخیره نشده است.</td></tr>';
+
+      document.getElementById('txTableBody').innerHTML = transactions.map(t => `
+        <tr>
+          <td><span class="badge badge-link">${t.linkCode}</span></td>
+          <td><strong>${toJalaliDisplay(t.date)}</strong></td>
+          <td><strong>${t.customer}</strong></td>
+          <td>${t.size}</td>
+          <td>${fmt(t.meters)}</td>
+          <td style="color:var(--muted); max-width:180px; overflow:hidden; text-overflow:ellipsis;" title="${t.note || ''}">${t.note || '-'}</td>
+          <td>${fmt(t.buyTotal)}</td>
+          <td>${fmt(t.sellTotal)}</td>
+          <td class="text-red">${fmt(t.ownerShare10)}</td>
+          <td class="text-green"><strong>${fmt(t.netProfit)}</strong></td>
+          <td><span class="badge ${t.isBuyPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','isBuyPaid')">${t.isBuyPaid ? 'تسویه شد' : 'بدهکار'}</span></td>
+          <td><span class="badge ${t.is10Paid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','is10Paid')">${t.is10Paid ? 'زده شد ✓' : 'زده نشده'}</span></td>
+          <td><button class="btn btn-sm" onclick="openTxInInvoice('${t.id}')">🖨️ چاپ</button> <button class="btn btn-danger" onclick="deleteTx('${t.id}')">حذف</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="13" style="text-align:center; color:var(--muted);">هنوز فاکتوری ثبت نشده است.</td></tr>';
+    }
+
+    init();
+  </script>
+</body>
+</html>
