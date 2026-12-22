@@ -125,6 +125,13 @@
     }
     .card h3 { margin: 0 0 16px; font-size: 0.98rem; font-weight: 800; color: var(--navy-dark); }
 
+    .edit-banner {
+      background: #fff7e6; border: 1.5px solid #e6b85c; color: #7c4d00;
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 0.84rem; font-weight: 700;
+    }
+
     /* ================== فرم‌ها و ورودی‌ها ================== */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
     label { display: block; font-size: 0.77rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
@@ -816,11 +823,20 @@
       <!-- پیش‌فاکتور و چاپ -->
       <section id="tab-invoice" class="hidden">
         <div class="card no-print">
-          <h3>اطلاعات پیش‌فاکتور / فاکتور (مبالغ به ریال)</h3>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+            <h3 style="margin:0;">اطلاعات پیش‌فاکتور / فاکتور (مبالغ به ریال)</h3>
+            <button type="button" class="btn btn-sm btn-outline" onclick="resetToNewPreInvoice()">+ پیش‌فاکتور جدید</button>
+          </div>
+
+          <div id="preInvEditBanner" class="edit-banner hidden">
+            <span id="preInvEditLabel">در حال ویرایش پیش‌فاکتور شماره —</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="resetToNewPreInvoice()">انصراف از ویرایش / جدید</button>
+          </div>
+
           <div class="form-grid" style="margin-bottom:14px;">
             <div>
               <label>نوع سند</label>
-              <select id="invType" onchange="renderInvoicePreview()">
+              <select id="invType" onchange="onInvTypeChange()">
                 <option value="پیش فاکتور">پیش فاکتور</option>
                 <option value="فاکتور فروش">فاکتور فروش</option>
                 <option value="پیش فاکتور خرید">پیش فاکتور خرید</option>
@@ -834,8 +850,8 @@
               </div>
             </div>
             <div>
-              <label>شماره فاکتور</label>
-              <input type="text" id="invNumber" oninput="onManualInvNumberChange(this.value); renderInvoicePreview()" />
+              <label id="invNumberLabel">شماره پیش‌فاکتور (خودکار)</label>
+              <input type="text" id="invNumber" oninput="onManualPreOrInvNumberChange(this.value); renderInvoicePreview()" />
             </div>
             <div>
               <label>شماره سند</label>
@@ -883,7 +899,7 @@
               <input type="text" id="invNote" placeholder="مثلاً: اعتبار پیش‌فاکتور ۲۴ ساعت است" oninput="renderInvoicePreview()" />
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:18px;">
-              <button type="button" class="btn btn-outline" onclick="saveCurrentPreInvoice()">ذخیره پیش‌فاکتور</button>
+              <button type="button" class="btn btn-outline" id="savePreInvBtn" onclick="saveCurrentPreInvoice()">ذخیره پیش‌فاکتور</button>
               <button type="button" class="btn btn-warning" onclick="convertPreInvoiceToInvoice()">تبدیل به فاکتور فروش</button>
               <button type="button" class="btn" onclick="downloadInvoiceImage()">دانلود عکس (PNG)</button>
               <button type="button" class="btn btn-success" onclick="window.print()">چاپ / ذخیره PDF</button>
@@ -1315,10 +1331,13 @@
     let shabaNumber = localStorage.getItem('partner_shaba') || 'IR640560611828005589156601 فربد صادقی';
     let cardNumber = localStorage.getItem('partner_card_number') || '';
     let stampDataUrl = localStorage.getItem('partner_stamp_img') || '';
+
     let nextInvNumber = Number(localStorage.getItem('partner_next_inv_num')) || 1;
+    let nextPreInvNumber = Number(localStorage.getItem('partner_next_preinv_num')) || 1;
     let nextPurNumber = Number(localStorage.getItem('partner_next_pur_num')) || 101;
     let nextDocNumber = Number(localStorage.getItem('partner_next_doc_num')) || 1;
 
+    let editingPreInvId = null;
     let selectedPurchaseIds = new Set();
     let editingTxId = null;
     let editingPayId = null;
@@ -1372,11 +1391,72 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /* ================== ذخیره و مدیریت پیش‌فاکتورها ================== */
+    /* ================== شماره‌گذاری خودکار و ویرایش پیش‌فاکتورها ================== */
+    function syncPreInvCounter() {
+      let maxPre = nextPreInvNumber - 1;
+      savedPreInvoices.forEach(p => {
+        const m = toEnDigits(p.number).match(/(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (!isNaN(n) && n > maxPre) maxPre = n;
+        }
+      });
+      if (maxPre + 1 > nextPreInvNumber) {
+        nextPreInvNumber = maxPre + 1;
+        localStorage.setItem('partner_next_preinv_num', String(nextPreInvNumber));
+      }
+    }
+
+    function onInvTypeChange() {
+      const type = document.getElementById('invType').value;
+      const lbl = document.getElementById('invNumberLabel');
+      if (!editingPreInvId) {
+        if (type === 'فاکتور فروش') {
+          if (lbl) lbl.textContent = 'شماره فاکتور فروش (خودکار)';
+          document.getElementById('invNumber').value = String(nextInvNumber);
+        } else {
+          if (lbl) lbl.textContent = 'شماره پیش‌فاکتور (خودکار)';
+          document.getElementById('invNumber').value = String(nextPreInvNumber);
+        }
+      }
+      renderInvoicePreview();
+    }
+
+    function onManualPreOrInvNumberChange(val) {
+      const type = document.getElementById('invType').value;
+      const m = toEnDigits(val).match(/(\d+)/);
+      if (type === 'فاکتور فروش') {
+        if (m) { nextInvNumber = parseInt(m[1], 10); localStorage.setItem('partner_next_inv_num', String(nextInvNumber)); }
+        if (document.getElementById('txLinkCode').value !== val) document.getElementById('txLinkCode').value = val;
+      } else if (!editingPreInvId) {
+        if (m) { nextPreInvNumber = parseInt(m[1], 10); localStorage.setItem('partner_next_preinv_num', String(nextPreInvNumber)); }
+      }
+    }
+
+    function resetToNewPreInvoice() {
+      editingPreInvId = null;
+      document.getElementById('preInvEditBanner').classList.add('hidden');
+      document.getElementById('savePreInvBtn').textContent = 'ذخیره پیش‌فاکتور';
+      document.getElementById('invType').value = 'پیش فاکتور';
+      document.getElementById('invNumberLabel').textContent = 'شماره پیش‌فاکتور (خودکار)';
+      document.getElementById('invNumber').value = String(nextPreInvNumber);
+      document.getElementById('invDocNum').value = String(nextDocNumber);
+      document.getElementById('invDate').value = getTodayJalaliStr();
+      document.getElementById('invCustomer').value = '';
+      document.getElementById('invCustPhone').value = '';
+      document.getElementById('invCustAddr').value = '';
+      document.getElementById('invNote').value = '';
+      document.getElementById('invDiscountPct').value = 0;
+      document.getElementById('invDiscountAmt').value = '0';
+      invItems = [];
+      renderInvItemsEditor();
+      renderInvoicePreview();
+    }
+
     function saveCurrentPreInvoice() {
       if (invItems.length === 0) return alert('هیچ آیتمی در پیش‌فاکتور وجود ندارد.');
       const customer = document.getElementById('invCustomer').value.trim() || 'مشتری نامشخص';
-      const number = document.getElementById('invNumber').value.trim() || String(nextInvNumber);
+      const usedNum = document.getElementById('invNumber').value.trim() || String(nextPreInvNumber);
       const docNum = document.getElementById('invDocNum').value.trim() || String(nextDocNumber);
       const date = document.getElementById('invDate').value.trim() || getTodayJalaliStr();
       const phone = document.getElementById('invCustPhone').value.trim();
@@ -1392,26 +1472,55 @@
       });
       const total = Math.max(0, subtotal - Math.round(subtotal * (discPct / 100)) - discAmt);
 
-      const existingIdx = savedPreInvoices.findIndex(p => String(p.number) === String(number));
-      const record = {
-        id: existingIdx >= 0 ? savedPreInvoices[existingIdx].id : ('PRE-' + Date.now()),
-        type: document.getElementById('invType').value,
-        number, docNum, date, customer, phone, addr, note, discPct, discAmt,
-        items: JSON.parse(JSON.stringify(invItems)),
-        total
-      };
+      if (editingPreInvId) {
+        const idx = savedPreInvoices.findIndex(p => p.id === editingPreInvId);
+        if (idx >= 0) {
+          savedPreInvoices[idx] = {
+            ...savedPreInvoices[idx],
+            type: document.getElementById('invType').value,
+            number: usedNum, docNum, date, customer, phone, addr, note, discPct, discAmt,
+            items: JSON.parse(JSON.stringify(invItems)),
+            total
+          };
+        }
+        localStorage.setItem('partner_preinvoices_v1', JSON.stringify(savedPreInvoices));
+        renderSavedPreInvoices();
+        resetToNewPreInvoice();
+        alert(`تغییرات پیش‌فاکتور شماره ${usedNum} ذخیره شد.`);
+      } else {
+        const record = {
+          id: 'PRE-' + Date.now(),
+          type: document.getElementById('invType').value,
+          number: usedNum, docNum, date, customer, phone, addr, note, discPct, discAmt,
+          items: JSON.parse(JSON.stringify(invItems)),
+          total
+        };
+        savedPreInvoices.unshift(record);
+        localStorage.setItem('partner_preinvoices_v1', JSON.stringify(savedPreInvoices));
 
-      if (existingIdx >= 0) savedPreInvoices[existingIdx] = record;
-      else savedPreInvoices.unshift(record);
+        const mPre = toEnDigits(usedNum).match(/(\d+)/);
+        nextPreInvNumber = mPre ? (parseInt(mPre[1], 10) + 1) : (nextPreInvNumber + 1);
+        localStorage.setItem('partner_next_preinv_num', String(nextPreInvNumber));
 
-      localStorage.setItem('partner_preinvoices_v1', JSON.stringify(savedPreInvoices));
-      renderSavedPreInvoices();
-      alert(`پیش‌فاکتور شماره ${number} در حافظه ذخیره شد.`);
+        const mDoc = toEnDigits(docNum).match(/(\d+)/);
+        nextDocNumber = mDoc ? (parseInt(mDoc[1], 10) + 1) : (nextDocNumber + 1);
+        localStorage.setItem('partner_next_doc_num', String(nextDocNumber));
+
+        renderSavedPreInvoices();
+        resetToNewPreInvoice();
+        alert(`پیش‌فاکتور شماره ${usedNum} ذخیره شد. شماره بعدی (${nextPreInvNumber}) آماده است.`);
+      }
     }
 
-    function loadPreInvoice(id) {
+    function editPreInvoice(id) {
       const p = savedPreInvoices.find(x => x.id === id);
       if (!p) return;
+      editingPreInvId = p.id;
+      document.getElementById('preInvEditBanner').classList.remove('hidden');
+      document.getElementById('preInvEditLabel').textContent = `در حال ویرایش پیش‌فاکتور شماره #${p.number} (${p.customer})`;
+      document.getElementById('savePreInvBtn').textContent = 'ذخیره تغییرات پیش‌فاکتور';
+      document.getElementById('invNumberLabel').textContent = 'شماره پیش‌فاکتور (در حال ویرایش)';
+
       document.getElementById('invType').value = p.type || 'پیش فاکتور';
       document.getElementById('invNumber').value = p.number || '';
       document.getElementById('invDocNum').value = p.docNum || '';
@@ -1430,6 +1539,7 @@
 
     function deletePreInvoice(id) {
       if (!confirm('این پیش‌فاکتور ذخیره‌شده حذف شود؟')) return;
+      if (editingPreInvId === id) resetToNewPreInvoice();
       savedPreInvoices = savedPreInvoices.filter(x => x.id !== id);
       localStorage.setItem('partner_preinvoices_v1', JSON.stringify(savedPreInvoices));
       renderSavedPreInvoices();
@@ -1446,7 +1556,7 @@
           <td>${fmt((p.items || []).length)} قلم</td>
           <td><strong>${fmt(p.total)}</strong></td>
           <td style="display:flex; gap:6px;">
-            <button class="btn btn-sm btn-warning" onclick="loadPreInvoice('${p.id}')">باز کردن</button>
+            <button class="btn btn-sm btn-warning" onclick="editPreInvoice('${p.id}')">✏️ ویرایش</button>
             <button class="btn btn-danger" onclick="deletePreInvoice('${p.id}')">حذف</button>
           </td>
         </tr>
@@ -1742,13 +1852,17 @@
       let maxInv = nextInvNumber - 1;
       transactions.forEach(t => { const m = String(t.linkCode || '').match(/(\d+)$/); if (m) { const n = parseInt(m[1], 10); if (!isNaN(n) && n > maxInv) maxInv = n; } });
       if (maxInv + 1 > nextInvNumber) { nextInvNumber = maxInv + 1; localStorage.setItem('partner_next_inv_num', String(nextInvNumber)); }
+      syncPreInvCounter();
       applyCurrentCountersToInputs();
     }
     function applyCurrentCountersToInputs() {
       if (document.getElementById('txLinkCode')) document.getElementById('txLinkCode').value = String(nextInvNumber);
       if (document.getElementById('purNumber')) document.getElementById('purNumber').value = String(nextPurNumber);
-      if (document.getElementById('invNumber')) document.getElementById('invNumber').value = String(nextInvNumber);
-      if (document.getElementById('invDocNum')) document.getElementById('invDocNum').value = String(nextDocNumber);
+      if (document.getElementById('invNumber') && !editingPreInvId) {
+        const type = document.getElementById('invType') ? document.getElementById('invType').value : 'پیش فاکتور';
+        document.getElementById('invNumber').value = type === 'فاکتور فروش' ? String(nextInvNumber) : String(nextPreInvNumber);
+      }
+      if (document.getElementById('invDocNum') && !editingPreInvId) document.getElementById('invDocNum').value = String(nextDocNumber);
     }
     function incrementSequentialCounters(usedInvStr, usedDocStr = null) {
       const mInv = toEnDigits(usedInvStr).match(/(\d+)/);
@@ -1765,7 +1879,6 @@
       const m = toEnDigits(val).match(/(\d+)/);
       if (m) { nextInvNumber = parseInt(m[1], 10); localStorage.setItem('partner_next_inv_num', String(nextInvNumber)); }
       if (document.getElementById('txLinkCode').value !== val) document.getElementById('txLinkCode').value = val;
-      if (document.getElementById('invNumber').value !== val) document.getElementById('invNumber').value = val;
     }
     function onManualDocNumberChange(val) {
       const m = toEnDigits(val).match(/(\d+)/);
@@ -1836,7 +1949,12 @@
       });
 
       document.getElementById('pageTitle').textContent = TAB_TITLES[id] || '';
-      if (id === 'invoice') { renderInvItemsEditor(); renderInvoicePreview(); renderSavedPreInvoices(); }
+      if (id === 'invoice') {
+        if (!editingPreInvId) applyCurrentCountersToInputs();
+        renderInvItemsEditor();
+        renderInvoicePreview();
+        renderSavedPreInvoices();
+      }
       if (id === 'payments') renderPayments();
       if (id === 'newTx') renderPurchasePicker();
     }
@@ -1987,7 +2105,8 @@
       ensureCustomerSaved(customer, document.getElementById('invCustPhone').value.trim(), document.getElementById('invCustAddr').value.trim());
 
       document.getElementById('invType').value = 'فاکتور فروش';
-      const usedInvCode = document.getElementById('invNumber').value.trim() || String(nextInvNumber);
+      const usedInvCode = String(nextInvNumber);
+      document.getElementById('invNumber').value = usedInvCode;
       const usedDocCode = document.getElementById('invDocNum').value.trim() || String(nextDocNumber);
       const note = document.getElementById('invNote').value.trim();
       const jDate = document.getElementById('invDate').value.trim() || getTodayJalaliStr();
@@ -2012,13 +2131,23 @@
         linkedPurchaseIds: [], linkedPurchaseNumbers: [], is20Paid: false, isBuyPaid: false, linkCode: usedInvCode
       });
 
-      renderInvoicePreview(); incrementSequentialCounters(usedInvCode, usedDocCode); renderAll(); syncToSheet();
-      alert(`فاکتور شماره ${usedInvCode} ذخیره شد! بعداً می‌توانید فاکتور خرید را به آن لینک کنید.`);
+      editingPreInvId = null;
+      document.getElementById('preInvEditBanner').classList.add('hidden');
+      document.getElementById('savePreInvBtn').textContent = 'ذخیره پیش‌فاکتور';
+      renderInvoicePreview();
+      incrementSequentialCounters(usedInvCode, usedDocCode);
+      renderAll();
+      syncToSheet();
+      alert(`تبدیل شد و فاکتور فروش شماره ${usedInvCode} ثبت گردید!`);
     }
 
     function openTxInInvoice(id) {
       const tx = transactions.find(t => t.id === id); if (!tx) return;
+      editingPreInvId = null;
+      document.getElementById('preInvEditBanner').classList.add('hidden');
+      document.getElementById('savePreInvBtn').textContent = 'ذخیره پیش‌فاکتور';
       document.getElementById('invType').value = 'فاکتور فروش';
+      document.getElementById('invNumberLabel').textContent = 'شماره فاکتور فروش';
       document.getElementById('invCustomer').value = tx.customer;
       document.getElementById('invNumber').value = tx.linkCode;
       document.getElementById('invNote').value = tx.note || '';
@@ -2075,7 +2204,7 @@
     }
 
     function exportBackupJSON() {
-      const payload = { exportedAt: new Date().toISOString(), purchases, transactions, payments, customers, savedPreInvoices, nextInvNumber, nextPurNumber, nextDocNumber, sellerName, sellerSub, ownerName, sellerPhone, shabaNumber, cardNumber };
+      const payload = { exportedAt: new Date().toISOString(), purchases, transactions, payments, customers, savedPreInvoices, nextInvNumber, nextPreInvNumber, nextPurNumber, nextDocNumber, sellerName, sellerSub, ownerName, sellerPhone, shabaNumber, cardNumber };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = `sadeghi-accounting-backup-${getTodayJalaliStr().replace(/\//g,'-')}.json`; a.click(); URL.revokeObjectURL(url);
@@ -2094,8 +2223,10 @@
           if (data.ownerName) { ownerName = data.ownerName; localStorage.setItem('partner_owner_name', ownerName); }
           if (data.cardNumber !== undefined) { cardNumber = data.cardNumber; localStorage.setItem('partner_card_number', cardNumber); }
           if (data.nextInvNumber) { nextInvNumber = Number(data.nextInvNumber); localStorage.setItem('partner_next_inv_num', String(nextInvNumber)); }
+          if (data.nextPreInvNumber) { nextPreInvNumber = Number(data.nextPreInvNumber); localStorage.setItem('partner_next_preinv_num', String(nextPreInvNumber)); }
           if (data.nextPurNumber) { nextPurNumber = Number(data.nextPurNumber); localStorage.setItem('partner_next_pur_num', String(nextPurNumber)); }
           if (data.nextDocNumber) { nextDocNumber = Number(data.nextDocNumber); localStorage.setItem('partner_next_doc_num', String(nextDocNumber)); }
+          syncPreInvCounter();
           saveLocal(); applyCurrentCountersToInputs(); renderAll(); renderInvoicePreview(); renderSavedPreInvoices(); alert('بکاپ با موفقیت بازیابی شد!');
         } catch (err) { alert('فایل بکاپ نامعتبر است.'); }
       };
@@ -2104,9 +2235,12 @@
     function factoryResetAllData() {
       if (!confirm('آیا مطمئن هستید که کل اطلاعات پاک شوند؟')) return;
       purchases = []; transactions = []; payments = []; customers = []; savedPreInvoices = []; invItems = []; selectedPurchaseIds.clear();
-      nextInvNumber = 1; nextPurNumber = 101; nextDocNumber = 1;
-      localStorage.setItem('partner_next_inv_num', '1'); localStorage.setItem('partner_next_pur_num', '101'); localStorage.setItem('partner_next_doc_num', '1');
-      saveLocal(); applyCurrentCountersToInputs(); renderInvItemsEditor(); renderInvoicePreview(); renderSavedPreInvoices(); renderAll(); closeSettings();
+      nextInvNumber = 1; nextPreInvNumber = 1; nextPurNumber = 101; nextDocNumber = 1;
+      localStorage.setItem('partner_next_inv_num', '1');
+      localStorage.setItem('partner_next_preinv_num', '1');
+      localStorage.setItem('partner_next_pur_num', '101');
+      localStorage.setItem('partner_next_doc_num', '1');
+      saveLocal(); resetToNewPreInvoice(); applyCurrentCountersToInputs(); renderSavedPreInvoices(); renderAll(); closeSettings();
       alert('کل اطلاعات خام شد.');
     }
 
@@ -2186,7 +2320,8 @@
       const cust = document.getElementById('invCustomer').value.trim() || '---';
       const custPhone = document.getElementById('invCustPhone').value.trim() || '-';
       const custAddr = document.getElementById('invCustAddr').value.trim() || '-';
-      const num = document.getElementById('invNumber').value.trim() || String(nextInvNumber);
+      const defaultNum = type === 'فاکتور فروش' ? String(nextInvNumber) : String(nextPreInvNumber);
+      const num = document.getElementById('invNumber').value.trim() || defaultNum;
       const docNum = document.getElementById('invDocNum').value.trim() || String(nextDocNumber);
       const note = document.getElementById('invNote').value.trim();
       const discPct = parseFloat(document.getElementById('invDiscountPct').value) || 0;
