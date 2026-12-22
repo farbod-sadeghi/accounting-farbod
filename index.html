@@ -883,6 +883,7 @@
               <input type="text" id="invNote" placeholder="مثلاً: اعتبار پیش‌فاکتور ۲۴ ساعت است" oninput="renderInvoicePreview()" />
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:18px;">
+              <button type="button" class="btn btn-outline" onclick="saveCurrentPreInvoice()">ذخیره پیش‌فاکتور</button>
               <button type="button" class="btn btn-warning" onclick="convertPreInvoiceToInvoice()">تبدیل به فاکتور فروش</button>
               <button type="button" class="btn" onclick="downloadInvoiceImage()">دانلود عکس (PNG)</button>
               <button type="button" class="btn btn-success" onclick="window.print()">چاپ / ذخیره PDF</button>
@@ -891,6 +892,20 @@
         </div>
 
         <div id="invoicePreviewContainer"></div>
+
+        <div class="card no-print" style="margin-top:18px;">
+          <h3>پیش‌فاکتورهای ذخیره‌شده</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>شماره</th><th>تاریخ</th><th>مشتری</th><th>تعداد قلم</th><th>مبلغ کل (ریال)</th><th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="savedPreInvoicesBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- لیست فاکتورها -->
@@ -1291,6 +1306,7 @@
     let transactions = JSON.parse(localStorage.getItem('partner_tx_v1')) || [];
     let payments = JSON.parse(localStorage.getItem('partner_payments_v1')) || [];
     let customers = JSON.parse(localStorage.getItem('partner_customers_v1')) || [];
+    let savedPreInvoices = JSON.parse(localStorage.getItem('partner_preinvoices_v1')) || [];
     let sheetUrl = localStorage.getItem('partner_sheet_url') || DEFAULT_SHEET_URL;
     let sellerName = localStorage.getItem('partner_seller_name') || 'برق و صنعت صادقی';
     let sellerSub = localStorage.getItem('partner_seller_sub') || 'توزیع و پخش انواع کابل آلومینیوم و مس';
@@ -1354,6 +1370,87 @@
       toggleFabMenu(false);
       switchTab(tabId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ================== ذخیره و مدیریت پیش‌فاکتورها ================== */
+    function saveCurrentPreInvoice() {
+      if (invItems.length === 0) return alert('هیچ آیتمی در پیش‌فاکتور وجود ندارد.');
+      const customer = document.getElementById('invCustomer').value.trim() || 'مشتری نامشخص';
+      const number = document.getElementById('invNumber').value.trim() || String(nextInvNumber);
+      const docNum = document.getElementById('invDocNum').value.trim() || String(nextDocNumber);
+      const date = document.getElementById('invDate').value.trim() || getTodayJalaliStr();
+      const phone = document.getElementById('invCustPhone').value.trim();
+      const addr = document.getElementById('invCustAddr').value.trim();
+      const note = document.getElementById('invNote').value.trim();
+      const discPct = parseFloat(document.getElementById('invDiscountPct').value) || 0;
+      const discAmt = parseNum(document.getElementById('invDiscountAmt').value);
+
+      let subtotal = 0;
+      invItems.forEach(it => {
+        const qty = Number(it.qty) || 0;
+        subtotal += qty * Math.max(0, (Number(it.price) || 0) - (Number(it.disc) || 0));
+      });
+      const total = Math.max(0, subtotal - Math.round(subtotal * (discPct / 100)) - discAmt);
+
+      const existingIdx = savedPreInvoices.findIndex(p => String(p.number) === String(number));
+      const record = {
+        id: existingIdx >= 0 ? savedPreInvoices[existingIdx].id : ('PRE-' + Date.now()),
+        type: document.getElementById('invType').value,
+        number, docNum, date, customer, phone, addr, note, discPct, discAmt,
+        items: JSON.parse(JSON.stringify(invItems)),
+        total
+      };
+
+      if (existingIdx >= 0) savedPreInvoices[existingIdx] = record;
+      else savedPreInvoices.unshift(record);
+
+      localStorage.setItem('partner_preinvoices_v1', JSON.stringify(savedPreInvoices));
+      renderSavedPreInvoices();
+      alert(`پیش‌فاکتور شماره ${number} در حافظه ذخیره شد.`);
+    }
+
+    function loadPreInvoice(id) {
+      const p = savedPreInvoices.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('invType').value = p.type || 'پیش فاکتور';
+      document.getElementById('invNumber').value = p.number || '';
+      document.getElementById('invDocNum').value = p.docNum || '';
+      document.getElementById('invDate').value = p.date || getTodayJalaliStr();
+      document.getElementById('invCustomer').value = p.customer || '';
+      document.getElementById('invCustPhone').value = p.phone || '';
+      document.getElementById('invCustAddr').value = p.addr || '';
+      document.getElementById('invNote').value = p.note || '';
+      document.getElementById('invDiscountPct').value = p.discPct || 0;
+      document.getElementById('invDiscountAmt').value = p.discAmt ? formatWithCommas(p.discAmt) : '0';
+      invItems = JSON.parse(JSON.stringify(p.items || []));
+      renderInvItemsEditor();
+      renderInvoicePreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deletePreInvoice(id) {
+      if (!confirm('این پیش‌فاکتور ذخیره‌شده حذف شود؟')) return;
+      savedPreInvoices = savedPreInvoices.filter(x => x.id !== id);
+      localStorage.setItem('partner_preinvoices_v1', JSON.stringify(savedPreInvoices));
+      renderSavedPreInvoices();
+    }
+
+    function renderSavedPreInvoices() {
+      const el = document.getElementById('savedPreInvoicesBody');
+      if (!el) return;
+      el.innerHTML = savedPreInvoices.map(p => `
+        <tr>
+          <td><span class="badge badge-link">#${p.number}</span></td>
+          <td>${p.date}</td>
+          <td><strong>${p.customer}</strong></td>
+          <td>${fmt((p.items || []).length)} قلم</td>
+          <td><strong>${fmt(p.total)}</strong></td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-warning" onclick="loadPreInvoice('${p.id}')">باز کردن</button>
+            <button class="btn btn-danger" onclick="deletePreInvoice('${p.id}')">حذف</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--muted);">هنوز پیش‌فاکتوری ذخیره نشده است.</td></tr>';
     }
 
     /* ================== ویرایش دریافت و پرداخت ================== */
@@ -1716,6 +1813,7 @@
       renderTxDraftItems();
       renderInvItemsEditor();
       renderInvoicePreview();
+      renderSavedPreInvoices();
       if (sheetUrl) loadFromSheet(); else renderAll();
     }
 
@@ -1738,7 +1836,7 @@
       });
 
       document.getElementById('pageTitle').textContent = TAB_TITLES[id] || '';
-      if (id === 'invoice') { renderInvItemsEditor(); renderInvoicePreview(); }
+      if (id === 'invoice') { renderInvItemsEditor(); renderInvoicePreview(); renderSavedPreInvoices(); }
       if (id === 'payments') renderPayments();
       if (id === 'newTx') renderPurchasePicker();
     }
@@ -1977,7 +2075,7 @@
     }
 
     function exportBackupJSON() {
-      const payload = { exportedAt: new Date().toISOString(), purchases, transactions, payments, customers, nextInvNumber, nextPurNumber, nextDocNumber, sellerName, sellerSub, ownerName, sellerPhone, shabaNumber, cardNumber };
+      const payload = { exportedAt: new Date().toISOString(), purchases, transactions, payments, customers, savedPreInvoices, nextInvNumber, nextPurNumber, nextDocNumber, sellerName, sellerSub, ownerName, sellerPhone, shabaNumber, cardNumber };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = `sadeghi-accounting-backup-${getTodayJalaliStr().replace(/\//g,'-')}.json`; a.click(); URL.revokeObjectURL(url);
@@ -1992,22 +2090,23 @@
           if (Array.isArray(data.transactions)) transactions = data.transactions;
           if (Array.isArray(data.payments)) payments = data.payments;
           if (Array.isArray(data.customers)) customers = data.customers;
+          if (Array.isArray(data.savedPreInvoices)) savedPreInvoices = data.savedPreInvoices;
           if (data.ownerName) { ownerName = data.ownerName; localStorage.setItem('partner_owner_name', ownerName); }
           if (data.cardNumber !== undefined) { cardNumber = data.cardNumber; localStorage.setItem('partner_card_number', cardNumber); }
           if (data.nextInvNumber) { nextInvNumber = Number(data.nextInvNumber); localStorage.setItem('partner_next_inv_num', String(nextInvNumber)); }
           if (data.nextPurNumber) { nextPurNumber = Number(data.nextPurNumber); localStorage.setItem('partner_next_pur_num', String(nextPurNumber)); }
           if (data.nextDocNumber) { nextDocNumber = Number(data.nextDocNumber); localStorage.setItem('partner_next_doc_num', String(nextDocNumber)); }
-          saveLocal(); applyCurrentCountersToInputs(); renderAll(); renderInvoicePreview(); alert('بکاپ با موفقیت بازیابی شد!');
+          saveLocal(); applyCurrentCountersToInputs(); renderAll(); renderInvoicePreview(); renderSavedPreInvoices(); alert('بکاپ با موفقیت بازیابی شد!');
         } catch (err) { alert('فایل بکاپ نامعتبر است.'); }
       };
       reader.readAsText(file);
     }
     function factoryResetAllData() {
       if (!confirm('آیا مطمئن هستید که کل اطلاعات پاک شوند؟')) return;
-      purchases = []; transactions = []; payments = []; customers = []; invItems = []; selectedPurchaseIds.clear();
+      purchases = []; transactions = []; payments = []; customers = []; savedPreInvoices = []; invItems = []; selectedPurchaseIds.clear();
       nextInvNumber = 1; nextPurNumber = 101; nextDocNumber = 1;
       localStorage.setItem('partner_next_inv_num', '1'); localStorage.setItem('partner_next_pur_num', '101'); localStorage.setItem('partner_next_doc_num', '1');
-      saveLocal(); applyCurrentCountersToInputs(); renderInvItemsEditor(); renderInvoicePreview(); renderAll(); closeSettings();
+      saveLocal(); applyCurrentCountersToInputs(); renderInvItemsEditor(); renderInvoicePreview(); renderSavedPreInvoices(); renderAll(); closeSettings();
       alert('کل اطلاعات خام شد.');
     }
 
@@ -2038,6 +2137,7 @@
       localStorage.setItem('partner_tx_v1', JSON.stringify(transactions));
       localStorage.setItem('partner_payments_v1', JSON.stringify(payments));
       localStorage.setItem('partner_customers_v1', JSON.stringify(customers));
+      localStorage.setItem('partner_preinvoices_v1', JSON.stringify(savedPreInvoices));
     }
 
     function ensureCustomerSaved(name, phone = '', note = '') {
@@ -2312,10 +2412,10 @@
 
       const ownerBalEl = document.getElementById('ownerBalanceDue');
       if (ownerBalanceDue > 0) {
-        ownerBalEl.textContent = fmt(ownerBalanceDue) + ' ریال (بدهکار)';
+        ownerBalEl.textContent = fmt(ownerBalanceDue) + ' ریال (شما بدهکارید)';
         ownerBalEl.className = 'text-red';
       } else if (ownerBalanceDue < 0) {
-        ownerBalEl.textContent = fmt(Math.abs(ownerBalanceDue)) + ' ریال (بستانکار)';
+        ownerBalEl.textContent = fmt(Math.abs(ownerBalanceDue)) + ' ریال (شما بستانکارید)';
         ownerBalEl.className = 'text-green';
       } else {
         ownerBalEl.textContent = 'تسویه ✓';
@@ -2405,6 +2505,7 @@
 
       renderPurchasePicker();
       renderPayments();
+      renderSavedPreInvoices();
     }
 
     init();
