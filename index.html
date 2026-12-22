@@ -365,12 +365,92 @@
     .inv-paper.export-mode .inv-doc-meta { text-align: left !important; }
     .inv-paper.export-mode .inv-bottom-grid { grid-template-columns: 1.35fr 1fr !important; }
 
+    /* ================== منوی پایین صفحه و دکمه بعلاوه بازشونده ================== */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: 68px;
+      background: var(--navy-dark);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      display: none;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 6px env(safe-area-inset-bottom, 0px);
+      z-index: 150;
+      box-shadow: 0 -6px 24px rgba(15, 31, 56, 0.25);
+    }
+    .bnav-item {
+      flex: 1; background: none; border: none; color: #cbd5e1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 0.7rem; font-weight: 600; cursor: pointer; padding: 6px 2px;
+      transition: color 0.15s;
+    }
+    .bnav-item .bnav-ico { font-size: 1.15rem; line-height: 1; }
+    .bnav-item.active { color: #ffffff; font-weight: 800; }
+
+    .bnav-fab-wrap {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      width: 66px; flex-shrink: 0;
+    }
+    .bnav-fab {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, #2b4c7e 0%, #1b7a56 100%);
+      color: #ffffff; border: 3px solid var(--bg);
+      font-size: 1.8rem; font-weight: 400; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; margin-top: -26px;
+      box-shadow: 0 8px 20px rgba(15, 31, 56, 0.35);
+      transition: transform 0.22s ease, background 0.2s;
+    }
+    .bnav-fab.open {
+      transform: rotate(45deg);
+      background: var(--danger);
+    }
+
+    .fab-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 31, 56, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 140;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .fab-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .fab-menu {
+      position: fixed;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      left: 50%; transform: translateX(-50%) translateY(16px);
+      display: flex; gap: 12px;
+      z-index: 145;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s ease;
+    }
+    .fab-menu.open {
+      opacity: 1; pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .fab-action-btn {
+      background: #ffffff; color: var(--navy-dark);
+      border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 12px 16px;
+      font-size: 0.84rem; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 10px 26px rgba(15, 31, 56, 0.22);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .fab-action-btn:active { transform: scale(0.96); }
+    .fab-action-btn.pur { border-color: #d5c5ab; background: #faf7f2; }
+    .fab-action-btn.sale { border-color: #bfe3d4; background: #e6f4ee; color: #166547; }
+
     @media (max-width: 820px) {
       .app-shell { flex-direction: column; }
       .sidebar { width: 100%; height: auto; position: static; padding: 14px; }
       .side-nav { flex-direction: row; flex-wrap: wrap; }
       .tab-btn { width: auto; flex: 1 1 45%; justify-content: center; font-size: 0.8rem; padding: 9px 10px; }
-      .main-area { padding: 18px 14px 48px; }
+      .main-area { padding: 18px 14px 100px !important; }
+      .bottom-nav { display: flex; }
       .inv-paper:not(.export-mode) .inv-top-grid { grid-template-columns: 1fr; text-align: center; }
       .inv-paper:not(.export-mode) .inv-doc-meta { text-align: center; }
       .inv-paper:not(.export-mode) .inv-bottom-grid { grid-template-columns: 1fr; }
@@ -380,7 +460,7 @@
       @page { size: A4 portrait; margin: 5mm; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
       html, body { background: #faf7f2 !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
-      .sidebar, .page-topbar, .no-print, #tab-dashboard, #tab-purchases, #tab-newTx, #tab-payments, #tab-transactions, #tab-customers, #settingsModal, #editTxModal, #editPayModal, #imgPreviewModal, #jdpModal { display: none !important; }
+      .sidebar, .page-topbar, .no-print, .bottom-nav, .fab-menu, .fab-backdrop, #tab-dashboard, #tab-purchases, #tab-newTx, #tab-payments, #tab-transactions, #tab-customers, #settingsModal, #editTxModal, #editPayModal, #imgPreviewModal, #jdpModal { display: none !important; }
       .app-shell, .main-area { display: block !important; padding: 0 !important; margin: 0 !important; }
       #tab-invoice { display: block !important; page-break-inside: avoid !important; break-inside: avoid !important; }
       .inv-paper {
@@ -556,7 +636,7 @@
         </div>
       </section>
 
-      <!-- ثبت فاکتور فروش (امکان ثبت بدون خرید و لینک بعدی) -->
+      <!-- ثبت فاکتور فروش -->
       <section id="tab-newTx" class="hidden">
         <div class="card">
           <h3>ثبت فاکتور فروش (لینک فاکتور خرید اختیاری است و بعداً هم قابل ویرایش است)</h3>
@@ -1067,6 +1147,40 @@
     </div>
   </div>
 
+  <!-- پس‌زمینه و منوی بازشونده دکمه بعلاوه -->
+  <div id="fabBackdrop" class="fab-backdrop" onclick="toggleFabMenu(false)"></div>
+  <div id="fabMenu" class="fab-menu">
+    <button type="button" class="fab-action-btn pur" onclick="openFromFab('purchases')">
+      <span>ثبت فاکتور خرید</span>
+    </button>
+    <button type="button" class="fab-action-btn sale" onclick="openFromFab('newTx')">
+      <span>ثبت فاکتور فروش</span>
+    </button>
+  </div>
+
+  <!-- منوی کشویی / ثابت پایین صفحه -->
+  <nav class="bottom-nav no-print">
+    <button type="button" class="bnav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <span class="bnav-ico">🏠</span>
+      <span>صفحه اصلی</span>
+    </button>
+    <button type="button" class="bnav-item" data-tab="transactions" onclick="switchTab('transactions')">
+      <span class="bnav-ico">📊</span>
+      <span>گزارشات</span>
+    </button>
+    <div class="bnav-fab-wrap">
+      <button type="button" id="bnavFabBtn" class="bnav-fab" onclick="toggleFabMenu()" aria-label="ثبت جدید">+</button>
+    </div>
+    <button type="button" class="bnav-item" data-tab="payments" onclick="switchTab('payments')">
+      <span class="bnav-ico">💳</span>
+      <span>پرداخت و دریافت</span>
+    </button>
+    <button type="button" class="bnav-item" data-tab="invoice" onclick="switchTab('invoice')">
+      <span class="bnav-ico">🧾</span>
+      <span>پیش‌فاکتور</span>
+    </button>
+  </nav>
+
   <script>
     const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxMNK2bw_aYEJl0rapWGYjiB2upXfhBIkOVGwJnBdTnkdGo_D0mQQNkrMA6e0dHn6-wrA/exec';
     const OWNER_SHARE_RATE = 0.20;
@@ -1224,6 +1338,23 @@
     }
     function pickAcItem(inputId, listId, value) { document.getElementById(inputId).value = value; document.getElementById(listId).classList.add('hidden'); }
     document.addEventListener('click', (e) => { if (!e.target.closest('.ac-wrap')) document.querySelectorAll('.ac-list').forEach(el => el.classList.add('hidden')); });
+
+    /* ================== منوی پایین صفحه و دکمه بعلاوه ================== */
+    function toggleFabMenu(forceState) {
+      const fab = document.getElementById('bnavFabBtn');
+      const menu = document.getElementById('fabMenu');
+      const bg = document.getElementById('fabBackdrop');
+      if (!fab || !menu || !bg) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : !menu.classList.contains('open');
+      fab.classList.toggle('open', shouldOpen);
+      menu.classList.toggle('open', shouldOpen);
+      bg.classList.toggle('open', shouldOpen);
+    }
+    function openFromFab(tabId) {
+      toggleFabMenu(false);
+      switchTab(tabId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     /* ================== ویرایش دریافت و پرداخت ================== */
     function setEditPayType(type) {
@@ -1589,10 +1720,23 @@
     }
 
     function switchTab(id, btn) {
+      toggleFabMenu(false);
       document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
-      document.getElementById('tab-' + id).classList.remove('hidden');
+      const targetSec = document.getElementById('tab-' + id);
+      if (targetSec) targetSec.classList.remove('hidden');
+
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        const sideMatch = Array.from(document.querySelectorAll('.tab-btn')).find(b => (b.getAttribute('onclick') || '').includes(`'${id}'`));
+        if (sideMatch) sideMatch.classList.add('active');
+      }
+
+      document.querySelectorAll('.bnav-item').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === id);
+      });
+
       document.getElementById('pageTitle').textContent = TAB_TITLES[id] || '';
       if (id === 'invoice') { renderInvItemsEditor(); renderInvoicePreview(); }
       if (id === 'payments') renderPayments();
@@ -1601,7 +1745,7 @@
 
     /* ================== دریافت و پرداخت ================== */
     function quickPayToParty(partyName, type, category) {
-      switchTab('payments', document.querySelectorAll('.tab-btn')[3]);
+      switchTab('payments');
       setPayType(type);
       document.getElementById('payParty').value = partyName;
       document.getElementById('payCategory').value = category;
@@ -1785,7 +1929,7 @@
       invItems = (tx.items && tx.items.length > 0)
         ? tx.items.map(it => ({ desc: `${it.size}`, qty: Number(it.meters) || 0, unit: it.unit || 'متر', price: Number(it.sellPrice) || 0, disc: 0 }))
         : [{ desc: `${tx.size}`, qty: Number(tx.meters) || 0, unit: 'متر', price: Number(tx.sellPrice) || 0, disc: 0 }];
-      switchTab('invoice', document.querySelectorAll('.tab-btn')[4]);
+      switchTab('invoice');
     }
 
     function openSettings() {
