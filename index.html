@@ -351,7 +351,6 @@
     .inv-sign-box { text-align: center; font-size: 0.82rem; font-weight: 700; min-height: 95px; color: #162235; }
     .inv-sign-box img { max-height: 85px; max-width: 155px; object-fit: contain; display: block; margin: 6px auto 0; }
 
-    /* کپی ثابت دسکتاپ هنگام تبدیل به عکس PNG تا در موبایل بهم نریزد */
     .inv-paper.export-mode {
       width: 860px !important;
       max-width: 860px !important;
@@ -381,7 +380,7 @@
       @page { size: A4 portrait; margin: 5mm; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
       html, body { background: #faf7f2 !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
-      .sidebar, .page-topbar, .no-print, #tab-dashboard, #tab-purchases, #tab-newTx, #tab-payments, #tab-transactions, #tab-customers, #settingsModal, #editTxModal, #imgPreviewModal, #jdpModal { display: none !important; }
+      .sidebar, .page-topbar, .no-print, #tab-dashboard, #tab-purchases, #tab-newTx, #tab-payments, #tab-transactions, #tab-customers, #settingsModal, #editTxModal, #editPayModal, #imgPreviewModal, #jdpModal { display: none !important; }
       .app-shell, .main-area { display: block !important; padding: 0 !important; margin: 0 !important; }
       #tab-invoice { display: block !important; page-break-inside: avoid !important; break-inside: avoid !important; }
       .inv-paper {
@@ -470,7 +469,7 @@
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
             <div>
               <strong style="font-size:0.98rem; color:var(--navy-dark);">حساب صاحب مغازه / صاحب کار: <span id="repOwnerName">صاحب مغازه</span></strong>
-              <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">هر خریدی که از صاحب مغازه ثبت شود به بدهی اضافه می‌شود و پرداختی‌های شما از آن کم می‌گردد.</div>
+              <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">خریدها، ۲۰٪ سهم و دریافتی‌های شما از او به بدهی اضافه می‌شود و پرداختی‌های شما از آن کم می‌گردد.</div>
             </div>
             <button type="button" class="btn btn-sm" onclick="quickPayToParty(ownerName, 'out', 'تسویه خرید / کالا')">ثبت پرداخت به <span id="repOwnerBtnName">صاحب مغازه</span></button>
           </div>
@@ -583,7 +582,6 @@
               </div>
             </div>
 
-            <!-- باکس انتخاب چندتایی فاکتورهای خرید -->
             <div class="pur-picker-box">
               <div class="pur-picker-head">
                 <strong style="font-size:0.86rem; color:var(--navy-dark);">انتخاب فاکتورهای خرید مربوط به این فروش (اختیاری - بعداً از لیست فاکتورها هم قابل لینک است)</strong>
@@ -726,7 +724,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>نوع</th><th>تاریخ</th><th>طرف حساب</th><th>دسته‌بندی</th><th>مبلغ (ریال)</th><th>روش</th><th>پیگیری / مرجع</th><th>توضیحات</th><th>حذف</th>
+                  <th>نوع</th><th>تاریخ</th><th>طرف حساب</th><th>دسته‌بندی</th><th>مبلغ (ریال)</th><th>روش</th><th>پیگیری / مرجع</th><th>توضیحات</th><th>عملیات</th>
                 </tr>
               </thead>
               <tbody id="paymentsTableBody"></tbody>
@@ -861,7 +859,77 @@
     </main>
   </div>
 
-  <!-- مودال ویرایش کامل فاکتور فروش (افزودن/حذف اقلام، متراژ، قیمت و لینک خرید) -->
+  <!-- مودال ویرایش دریافت / پرداخت -->
+  <div id="editPayModal" class="modal-overlay hidden" onclick="if(event.target===this) closeEditPayModal()">
+    <div class="card" style="max-width:540px; width:100%; box-shadow:0 24px 60px rgba(15,31,56,0.28);">
+      <h3>✏️ ویرایش تراکنش دریافت / پرداخت</h3>
+      <div class="pay-type-toggle">
+        <button type="button" id="editPayBtnOut" class="pay-opt" onclick="setEditPayType('out')">↑ پرداخت وجه</button>
+        <button type="button" id="editPayBtnIn" class="pay-opt" onclick="setEditPayType('in')">↓ دریافت وجه</button>
+      </div>
+      <input type="hidden" id="editPayType" value="out" />
+
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div>
+          <label>تاریخ (شمسی)</label>
+          <div class="jdp-input-wrap" onclick="openJdp('editPayDate')">
+            <input type="text" id="editPayDate" readonly required />
+            <span class="jdp-icon">📅</span>
+          </div>
+        </div>
+        <div>
+          <label>نام شخص / طرف‌حساب</label>
+          <input type="text" id="editPayParty" required />
+        </div>
+        <div>
+          <label>مبلغ (ریال)</label>
+          <input type="text" inputmode="numeric" class="num-input" id="editPayAmount" required oninput="formatInputThousands(this)" />
+        </div>
+        <div>
+          <label>دسته‌بندی</label>
+          <select id="editPayCategory">
+            <option value="تسویه خرید / کالا">تسویه خرید / کالا</option>
+            <option value="تسویه ۲۰٪ صاحب مغازه">تسویه ۲۰٪ صاحب مغازه</option>
+            <option value="دریافت از مشتری">دریافت از مشتری</option>
+            <option value="هزینه جاری / اجاره">هزینه جاری / اجاره</option>
+            <option value="حمل‌ونقل / باربری">حمل‌ونقل / باربری</option>
+            <option value="حقوق / دستمزد">حقوق / دستمزد</option>
+            <option value="برداشت / واریز شخصی">برداشت / واریز شخصی</option>
+            <option value="سایر">سایر</option>
+          </select>
+        </div>
+        <div>
+          <label>روش پرداخت / دریافت</label>
+          <select id="editPayMethod">
+            <option value="کارت‌به‌کارت">کارت‌به‌کارت</option>
+            <option value="پایا / ساتنا">پایا / ساتنا</option>
+            <option value="نقدی">نقدی</option>
+            <option value="چک">چک</option>
+            <option value="کارت‌خوان (پوز)">کارت‌خوان (پوز)</option>
+          </select>
+        </div>
+        <div>
+          <label>شماره پیگیری / مرجع</label>
+          <input type="text" id="editPayRef" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label>توضیحات</label>
+        <input type="text" id="editPayNote" />
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button type="button" class="btn btn-danger" onclick="deleteEditingPayment()">حذف تراکنش</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeEditPayModal()">انصراف</button>
+          <button type="button" class="btn btn-success" onclick="saveEditPayment()">ذخیره تغییرات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال ویرایش کامل فاکتور فروش -->
   <div id="editTxModal" class="modal-overlay hidden" onclick="if(event.target===this) closeEditTxModal()">
     <div class="card" style="max-width:740px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(15,31,56,0.28);">
       <h3 id="editTxModalTitle">ویرایش فاکتور فروش و اتصال فاکتورهای خرید</h3>
@@ -875,12 +943,11 @@
           <input type="text" id="editTxDate" readonly onclick="openJdp('editTxDate')" style="cursor:pointer;" />
         </div>
         <div>
-          <label>جمع کل فروش (محاسبه خودکار)</label>
-          <input type="text" inputmode="numeric" class="num-input" id="editTxSellTotal" readonly style="background:var(--surface-soft);" />
+          <label>شماره فاکتور</label>
+          <input type="text" id="editTxLinkCode" />
         </div>
       </div>
 
-      <!-- بخش ویرایش، افزودن و حذف ردیف‌های فاکتور فروش -->
       <div style="margin-bottom:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong style="font-size:0.84rem; color:var(--navy-dark);">اقلام این فاکتور فروش (ویرایش متراژ و قیمت):</strong>
@@ -917,7 +984,7 @@
     </div>
   </div>
 
-  <!-- مودال پیش‌نمایش عکس برای ذخیره راحت در آیفون (Save Image) -->
+  <!-- مودال پیش‌نمایش عکس برای ذخیره راحت در آیفون -->
   <div id="imgPreviewModal" class="modal-overlay hidden" onclick="if(event.target===this) closeImgPreviewModal()">
     <div class="card" style="max-width:740px; width:100%; max-height:92vh; overflow-y:auto; text-align:center;">
       <h3 style="margin-bottom:8px;">خروجی عکس آماده است</h3>
@@ -1124,6 +1191,7 @@
 
     let selectedPurchaseIds = new Set();
     let editingTxId = null;
+    let editingPayId = null;
     let editSelectedPurchaseIds = new Set();
     let editTxDraftItems = [];
     let purDraftItems = [{ size: '', meters: '', unit: 'متر', buyPrice: '' }];
@@ -1156,6 +1224,53 @@
     }
     function pickAcItem(inputId, listId, value) { document.getElementById(inputId).value = value; document.getElementById(listId).classList.add('hidden'); }
     document.addEventListener('click', (e) => { if (!e.target.closest('.ac-wrap')) document.querySelectorAll('.ac-list').forEach(el => el.classList.add('hidden')); });
+
+    /* ================== ویرایش دریافت و پرداخت ================== */
+    function setEditPayType(type) {
+      document.getElementById('editPayType').value = type;
+      document.getElementById('editPayBtnIn').className = 'pay-opt' + (type === 'in' ? ' active-in' : '');
+      document.getElementById('editPayBtnOut').className = 'pay-opt' + (type === 'out' ? ' active-out' : '');
+    }
+    function openEditPayModal(id) {
+      const p = payments.find(x => x.id === id);
+      if (!p) return;
+      editingPayId = id;
+      setEditPayType(p.type || 'out');
+      document.getElementById('editPayDate').value = toJalaliDisplay(p.date);
+      document.getElementById('editPayParty').value = p.party || '';
+      document.getElementById('editPayAmount').value = p.amount ? formatWithCommas(Math.round(Number(p.amount))) : '';
+      document.getElementById('editPayCategory').value = p.category || 'تسویه خرید / کالا';
+      document.getElementById('editPayMethod').value = p.method || 'کارت‌به‌کارت';
+      document.getElementById('editPayRef').value = p.ref || '';
+      document.getElementById('editPayNote').value = p.note || '';
+      document.getElementById('editPayModal').classList.remove('hidden');
+    }
+    function closeEditPayModal() { editingPayId = null; document.getElementById('editPayModal').classList.add('hidden'); }
+    function saveEditPayment() {
+      const p = payments.find(x => x.id === editingPayId);
+      if (!p) return;
+      const party = document.getElementById('editPayParty').value.trim();
+      const amount = parseNum(document.getElementById('editPayAmount').value);
+      if (!party || amount <= 0) return alert('نام طرف حساب و مبلغ معتبر را وارد کنید.');
+
+      p.type = document.getElementById('editPayType').value;
+      p.date = document.getElementById('editPayDate').value.trim() || p.date;
+      p.party = party;
+      p.amount = amount;
+      p.category = document.getElementById('editPayCategory').value;
+      p.method = document.getElementById('editPayMethod').value;
+      p.ref = document.getElementById('editPayRef').value.trim();
+      p.note = document.getElementById('editPayNote').value.trim();
+
+      ensureCustomerSaved(party);
+      saveLocal(); renderAll(); syncToSheet(); closeEditPayModal();
+    }
+    function deleteEditingPayment() {
+      if (!editingPayId) return;
+      if (!confirm('این تراکنش دریافت/پرداخت حذف شود؟')) return;
+      payments = payments.filter(p => p.id !== editingPayId);
+      saveLocal(); renderAll(); syncToSheet(); closeEditPayModal();
+    }
 
     /* ================== فاکتور خرید (مستقل) ================== */
     function addPurItemRow() { purDraftItems.push({ size: '', meters: '', unit: 'متر', buyPrice: '' }); renderPurDraftItems(); updatePurPreview(); }
@@ -1239,7 +1354,7 @@
       document.getElementById('linkedPurSumLabel').textContent = fmt(getSelectedPurchasesBuyTotal()) + ' ریال';
     }
 
-    /* ================== ویرایش کامل فاکتور فروش (اقلام + متراژ + قیمت + لینک خرید) ================== */
+    /* ================== ویرایش کامل فاکتور فروش ================== */
     function openEditTxModal(id) {
       const tx = transactions.find(t => t.id === id);
       if (!tx) return;
@@ -1247,6 +1362,7 @@
       document.getElementById('editTxModalTitle').textContent = `ویرایش فاکتور فروش #${tx.linkCode} و اتصال فاکتور خرید`;
       document.getElementById('editTxCustomer').value = tx.customer || '';
       document.getElementById('editTxDate').value = toJalaliDisplay(tx.date);
+      document.getElementById('editTxLinkCode').value = tx.linkCode || '';
       document.getElementById('editTxNote').value = tx.note || '';
       document.getElementById('editPurPickerSearch').value = '';
 
@@ -1341,7 +1457,6 @@
       purchases.forEach(p => { if (editSelectedPurchaseIds.has(p.id)) buyTotal += Number(p.totalBuy) || 0; });
       let sellTotal = 0;
       editTxDraftItems.forEach(it => { sellTotal += (parseFloat(it.meters) || 0) * parseNum(it.sellPrice); });
-      document.getElementById('editTxSellTotal').value = formatWithCommas(Math.round(sellTotal));
 
       const gross = sellTotal - buyTotal;
       const share20 = gross > 0 ? gross * OWNER_SHARE_RATE : 0;
@@ -1358,14 +1473,16 @@
       const newCust = document.getElementById('editTxCustomer').value.trim();
       if (newCust) { tx.customer = newCust; ensureCustomerSaved(newCust); }
       tx.date = document.getElementById('editTxDate').value.trim() || tx.date;
+      tx.linkCode = document.getElementById('editTxLinkCode').value.trim() || tx.linkCode;
       tx.note = document.getElementById('editTxNote').value.trim();
 
       let totalMeters = 0, sellTotal = 0;
-      const updatedItems = editTxDraftItems.map(it => {
+      const updatedItems = editTxDraftItems.filter(it => (it.size || '').trim() !== '' || (parseFloat(it.meters) || 0) > 0).map(it => {
         const m = parseFloat(it.meters) || 0, sp = parseNum(it.sellPrice);
         totalMeters += m; sellTotal += m * sp;
         return { size: (it.size || 'کالا').trim(), meters: m, unit: (it.unit || 'متر').trim(), buyPrice: 0, sellPrice: sp };
       });
+      if (updatedItems.length === 0) return alert('حداقل یک آیتم معتبر لازم است.');
       tx.items = updatedItems;
       tx.meters = totalMeters;
       tx.size = updatedItems.length === 1 ? updatedItems[0].size : `${updatedItems[0].size} (+${fmt(updatedItems.length - 1)} آیتم)`;
@@ -1539,7 +1656,10 @@
           <td>${p.method || '-'}</td>
           <td>${p.ref || '-'}</td>
           <td style="color:var(--muted); max-width:160px; overflow:hidden; text-overflow:ellipsis;">${p.note || '-'}</td>
-          <td><button class="btn btn-danger" onclick="deletePayment('${p.id}')">حذف</button></td>
+          <td style="display:flex; gap:5px;">
+            <button class="btn btn-sm btn-warning" onclick="openEditPayModal('${p.id}')">ویرایش</button>
+            <button class="btn btn-danger" onclick="deletePayment('${p.id}')">حذف</button>
+          </td>
         </tr>`).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--muted);">هنوز تراکنشی ثبت نشده است.</td></tr>';
     }
 
@@ -1920,7 +2040,6 @@
         </div>`;
     }
 
-    /* ================== دانلود عکس (PNG) با کپی ثابت دسکتاپ تا در موبایل بریده نشود ================== */
     function closeImgPreviewModal() { document.getElementById('imgPreviewModal').classList.add('hidden'); }
     async function downloadInvoiceImage() {
       const paper = document.querySelector('#invoicePreviewContainer .inv-paper');
@@ -1933,7 +2052,6 @@
       const num = (document.getElementById('invNumber').value || '1').trim();
       const fileName = `${type}-${num}.png`;
 
-      // ساخت کپی با عرض ثابت 860px خارج از دید کاربر برای خروجی یک‌صفحه و تمیز روی موبایل
       const clone = paper.cloneNode(true);
       clone.classList.add('export-mode');
       clone.style.position = 'fixed';
@@ -2029,8 +2147,11 @@
 
       const ownerPaid = payments
         .filter(p => p.type === 'out' && (p.party || '').trim().toLowerCase() === ownerClean)
-        .reduce((s, p) => s + Number(p.amount), 0);
-      const ownerBalanceDue = Math.max(0, (ownerTotalBuy + unpaid20All) - ownerPaid);
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const ownerReceived = payments
+        .filter(p => p.type === 'in' && (p.party || '').trim().toLowerCase() === ownerClean)
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const ownerBalanceDue = (ownerTotalBuy + unpaid20All + ownerReceived) - ownerPaid;
 
       document.getElementById('statNetProfit').textContent = fmt(netMonth) + ' ریال';
       document.getElementById('statGrossProfit').textContent = 'سود ناخالص: ' + fmt(grossMonth) + ' ریال';
@@ -2044,7 +2165,18 @@
       document.getElementById('ownerTotalBuy').textContent = fmt(ownerTotalBuy) + ' ریال';
       document.getElementById('ownerUnpaid20').textContent = fmt(unpaid20All) + ' ریال';
       document.getElementById('ownerTotalPaid').textContent = fmt(ownerPaid) + ' ریال';
-      document.getElementById('ownerBalanceDue').textContent = fmt(ownerBalanceDue) + ' ریال';
+
+      const ownerBalEl = document.getElementById('ownerBalanceDue');
+      if (ownerBalanceDue > 0) {
+        ownerBalEl.textContent = fmt(ownerBalanceDue) + ' ریال (بدهکار)';
+        ownerBalEl.className = 'text-red';
+      } else if (ownerBalanceDue < 0) {
+        ownerBalEl.textContent = fmt(Math.abs(ownerBalanceDue)) + ' ریال (بستانکار)';
+        ownerBalEl.className = 'text-green';
+      } else {
+        ownerBalEl.textContent = 'تسویه ✓';
+        ownerBalEl.className = 'text-green';
+      }
 
       document.getElementById('purchasesTableBody').innerHTML = purchases.map(p => `
         <tr>
