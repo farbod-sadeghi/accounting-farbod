@@ -2412,10 +2412,10 @@
 
       const ownerBalEl = document.getElementById('ownerBalanceDue');
       if (ownerBalanceDue > 0) {
-        ownerBalEl.textContent = fmt(ownerBalanceDue) + ' ریال (شما بدهکارید)';
+        ownerBalEl.textContent = fmt(ownerBalanceDue) + ' ریال به او بدهکار هستید';
         ownerBalEl.className = 'text-red';
       } else if (ownerBalanceDue < 0) {
-        ownerBalEl.textContent = fmt(Math.abs(ownerBalanceDue)) + ' ریال (شما بستانکارید)';
+        ownerBalEl.textContent = fmt(Math.abs(ownerBalanceDue)) + ' ریال از او طلبکار هستید';
         ownerBalEl.className = 'text-green';
       } else {
         ownerBalEl.textContent = 'تسویه ✓';
@@ -2455,7 +2455,7 @@
             <td class="text-green">${fmt(totalIn)}</td>
             <td class="text-red">${fmt(totalOut)}</td>
             <td class="${remain > 0 ? 'text-red' : (remain < 0 ? 'text-amber' : 'text-green')}">
-              <strong>${remain > 0 ? fmt(remain) + ' ریال بدهکار' : (remain < 0 ? fmt(Math.abs(remain)) + ' ریال بستانکار' : 'تسویه ✓')}</strong>
+              <strong>${remain > 0 ? fmt(remain) + ' ریال بدهکار است (طلب شما)' : (remain < 0 ? fmt(Math.abs(remain)) + ' ریال بستانکار است (بدهی شما)' : 'تسویه ✓')}</strong>
             </td>
             <td style="display:flex; gap:6px;">
               <button class="btn btn-sm btn-success" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">+ دریافت</button>
