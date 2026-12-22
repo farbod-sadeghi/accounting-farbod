@@ -529,19 +529,19 @@
 
         <div class="grid">
           <div class="stat-card">
-            <div class="label">سود خالص ماهانه (پس از کسر ۲۰٪)</div>
+            <div class="label">سود خودت در این ماه (بعد از کم کردن ۲۰٪)</div>
             <div class="value text-green" id="statNetProfit">0 ریال</div>
-            <div class="sub" id="statGrossProfit">سود ناخالص: 0 ریال</div>
+            <div class="sub" id="statGrossProfit">کل سود قبل از ۲۰٪: 0 ریال</div>
           </div>
           <div class="stat-card">
-            <div class="label">کل درآمد (فروش کل)</div>
+            <div class="label">کل پولی که فروختی</div>
             <div class="value" id="statTotalRevenue">0 ریال</div>
             <div class="sub" id="statTxCount">0 فاکتور کل</div>
           </div>
           <div class="stat-card">
-            <div class="label">۲۰٪ صاحب مغازه (تسویه‌نشده)</div>
+            <div class="label">۲۰٪ صاحب مغازه (هنوز نداده‌ای)</div>
             <div class="value text-red" id="statUnpaid20">0 ریال</div>
-            <div class="sub" id="statPaid20">پرداخت‌شده: 0 ریال</div>
+            <div class="sub" id="statPaid20">پول‌هایی که داده‌ای: 0 ریال</div>
           </div>
         </div>
 
@@ -549,25 +549,25 @@
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
             <div>
               <strong style="font-size:0.98rem; color:var(--navy-dark);">حساب صاحب مغازه / صاحب کار: <span id="repOwnerName">صاحب مغازه</span></strong>
-              <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">خریدها، ۲۰٪ سهم و دریافتی‌های شما از او به بدهی اضافه می‌شود و پرداختی‌های شما از آن کم می‌گردد.</div>
+              <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">هر چه خریدی، سهم ۲۰٪ و پولی که از او گرفتی به حسابش اضافه می‌شود و هر چه پول دادی کم می‌شود.</div>
             </div>
-            <button type="button" class="btn btn-sm" onclick="quickPayToParty(ownerName, 'out', 'تسویه خرید / کالا')">ثبت پرداخت به <span id="repOwnerBtnName">صاحب مغازه</span></button>
+            <button type="button" class="btn btn-sm" onclick="quickPayToParty(ownerName, 'out', 'تسویه خرید / کالا')">ثبت پول دادن به <span id="repOwnerBtnName">صاحب مغازه</span></button>
           </div>
           <div class="owner-stats">
-            <div class="owner-stat-box"><span>جمع خرید (فاکتورهای خرید)</span><strong id="ownerTotalBuy" class="text-amber">0 ریال</strong></div>
-            <div class="owner-stat-box"><span>۲۰٪ های پرداخت‌نشده</span><strong id="ownerUnpaid20" class="text-red">0 ریال</strong></div>
-            <div class="owner-stat-box"><span>جمع پرداختی‌های شما</span><strong id="ownerTotalPaid" class="text-green">0 ریال</strong></div>
-            <div class="owner-stat-box" style="border-color:var(--navy-mid);"><span>مانده بدهی فعلی به صاحب مغازه</span><strong id="ownerBalanceDue">0 ریال</strong></div>
+            <div class="owner-stat-box"><span>جمع کل خریدها</span><strong id="ownerTotalBuy" class="text-amber">0 ریال</strong></div>
+            <div class="owner-stat-box"><span>۲۰٪ هایی که هنوز نداده‌ای</span><strong id="ownerUnpaid20" class="text-red">0 ریال</strong></div>
+            <div class="owner-stat-box"><span>جمع پول‌هایی که تو داده‌ای</span><strong id="ownerTotalPaid" class="text-green">0 ریال</strong></div>
+            <div class="owner-stat-box" style="border-color:var(--navy-mid);"><span>وضعیت حساب الان</span><strong id="ownerBalanceDue">0 ریال</strong></div>
           </div>
         </div>
 
         <div class="card">
-          <h3>مانده حساب مشتریان و تأمین‌کننده‌ها</h3>
+          <h3>حساب مشتری‌ها و فروشنده‌ها</h3>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>نام مشتری / طرف‌حساب</th><th>تعداد فروش</th><th>کل فروش (ریال)</th><th>کل خرید از او (ریال)</th><th>دریافتی (ریال)</th><th>پرداختی (ریال)</th><th>مانده حساب</th><th>عملیات</th>
+                  <th>نام مشتری / طرف‌حساب</th><th>تعداد فروش</th><th>کل فروش (ریال)</th><th>کل خرید از او (ریال)</th><th>پولی که گرفتی (ریال)</th><th>پولی که دادی (ریال)</th><th>وضعیت حساب</th><th>عملیات</th>
                 </tr>
               </thead>
               <tbody id="repCustomersBody"></tbody>
@@ -627,7 +627,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>شماره فاکتور خرید</th><th>تاریخ</th><th>تأمین‌کننده</th><th>اقلام</th><th>مقدار</th><th>مبلغ کل خرید (ریال)</th><th>وضعیت پرداخت</th><th>حذف</th>
+                  <th>شماره فاکتور خرید</th><th>تاریخ</th><th>فروشنده</th><th>اقلام</th><th>مقدار</th><th>مبلغ کل خرید (ریال)</th><th>پول دادی؟</th><th>حذف</th>
                 </tr>
               </thead>
               <tbody id="purchasesTableBody"></tbody>
@@ -692,9 +692,9 @@
             <div class="preview-box">
               <div class="preview-item"><span>جمع کل خرید (از فاکتورهای انتخابی)</span><strong id="prevBuy" class="text-amber">0 ریال</strong></div>
               <div class="preview-item"><span>جمع کل فروش</span><strong id="prevSell">0 ریال</strong></div>
-              <div class="preview-item"><span>سود ناخالص</span><strong id="prevGross">0 ریال</strong></div>
+              <div class="preview-item"><span>کل سود قبل از ۲۰٪</span><strong id="prevGross">0 ریال</strong></div>
               <div class="preview-item"><span>۲۰٪ صاحب مغازه</span><strong id="prev20" class="text-red">0 ریال</strong></div>
-              <div class="preview-item"><span>سود خالص شما</span><strong id="prevNet" class="text-green">0 ریال</strong></div>
+              <div class="preview-item"><span>سود خودت</span><strong id="prevNet" class="text-green">0 ریال</strong></div>
             </div>
 
             <button type="submit" class="btn btn-success">ثبت فاکتور فروش</button>
@@ -706,28 +706,28 @@
       <section id="tab-payments" class="hidden">
         <div class="grid">
           <div class="stat-card">
-            <div class="label">کل دریافتی‌ها</div>
+            <div class="label">کل پول‌هایی که گرفتی</div>
             <div class="value text-green" id="payTotalIn">0 ریال</div>
-            <div class="sub" id="payCountIn">0 تراکنش</div>
+            <div class="sub" id="payCountIn">0 بار</div>
           </div>
           <div class="stat-card">
-            <div class="label">کل پرداختی‌ها</div>
+            <div class="label">کل پول‌هایی که دادی</div>
             <div class="value text-red" id="payTotalOut">0 ریال</div>
-            <div class="sub" id="payCountOut">0 تراکنش</div>
+            <div class="sub" id="payCountOut">0 بار</div>
           </div>
           <div class="stat-card">
-            <div class="label">مانده خالص (تراز)</div>
+            <div class="label">تفاوت دریافتی و پرداختی</div>
             <div class="value" id="payNetBalance">0 ریال</div>
-            <div class="sub">دریافتی منهای پرداختی</div>
+            <div class="sub">گرفته شده منهای داده شده</div>
           </div>
         </div>
 
         <div class="card">
-          <h3>ثبت دریافت یا پرداخت جدید (ریال)</h3>
+          <h3>ثبت پول گرفتن یا پول دادن جدید (ریال)</h3>
           <form id="paymentForm" onsubmit="addPayment(event)">
             <div class="pay-type-toggle">
-              <button type="button" id="payBtnOut" class="pay-opt active-out" onclick="setPayType('out')">↑ پرداخت وجه</button>
-              <button type="button" id="payBtnIn" class="pay-opt" onclick="setPayType('in')">↓ دریافت وجه</button>
+              <button type="button" id="payBtnOut" class="pay-opt active-out" onclick="setPayType('out')">↑ پول دادی (پرداخت)</button>
+              <button type="button" id="payBtnIn" class="pay-opt" onclick="setPayType('in')">↓ پول گرفتی (دریافت)</button>
             </div>
             <input type="hidden" id="payType" value="out" />
 
@@ -751,20 +751,20 @@
                 <input type="text" inputmode="numeric" class="num-input" id="payAmount" placeholder="0" required oninput="formatInputThousands(this)" />
               </div>
               <div>
-                <label>دسته‌بندی</label>
+                <label>بابت چی؟</label>
                 <select id="payCategory">
-                  <option value="تسویه خرید / کالا">تسویه خرید / کالا</option>
-                  <option value="تسویه ۲۰٪ صاحب مغازه">تسویه ۲۰٪ صاحب مغازه</option>
-                  <option value="دریافت از مشتری">دریافت از مشتری</option>
-                  <option value="هزینه جاری / اجاره">هزینه جاری / اجاره</option>
-                  <option value="حمل‌ونقل / باربری">حمل‌ونقل / باربری</option>
+                  <option value="تسویه خرید / کالا">پول خرید / کالا</option>
+                  <option value="تسویه ۲۰٪ صاحب مغازه">۲۰٪ صاحب مغازه</option>
+                  <option value="دریافت از مشتری">پول از مشتری</option>
+                  <option value="هزینه جاری / اجاره">هزینه / اجاره</option>
+                  <option value="حمل‌ونقل / باربری">کرایه بار</option>
                   <option value="حقوق / دستمزد">حقوق / دستمزد</option>
-                  <option value="برداشت / واریز شخصی">برداشت / واریز شخصی</option>
+                  <option value="برداشت / واریز شخصی">برداشت شخصی</option>
                   <option value="سایر">سایر</option>
                 </select>
               </div>
               <div>
-                <label>روش پرداخت / دریافت</label>
+                <label>چطور؟</label>
                 <select id="payMethod">
                   <option value="کارت‌به‌کارت">کارت‌به‌کارت</option>
                   <option value="پایا / ساتنا">پایا / ساتنا</option>
@@ -784,27 +784,27 @@
               <input type="text" id="payNote" placeholder="یادداشت..." />
             </div>
 
-            <button type="submit" class="btn btn-success">ثبت در دفتر دریافت و پرداخت</button>
+            <button type="submit" class="btn btn-success">ثبت در لیست</button>
           </form>
         </div>
 
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
-            <h3 style="margin:0;">دفتر کل دریافت‌ها و پرداخت‌ها</h3>
+            <h3 style="margin:0;">لیست کل پول‌هایی که گرفتی و دادی</h3>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <select id="payFilterType" style="width:130px;" onchange="renderPayments()">
-                <option value="">همه تراکنش‌ها</option>
-                <option value="in">فقط دریافتی‌ها</option>
-                <option value="out">فقط پرداختی‌ها</option>
+              <select id="payFilterType" style="width:150px;" onchange="renderPayments()">
+                <option value="">همه</option>
+                <option value="in">فقط گرفته شده</option>
+                <option value="out">فقط داده شده</option>
               </select>
-              <input type="text" id="paySearch" placeholder="جستجوی طرف حساب..." style="width:180px;" oninput="renderPayments()" />
+              <input type="text" id="paySearch" placeholder="جستجوی نام..." style="width:180px;" oninput="renderPayments()" />
             </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>نوع</th><th>تاریخ</th><th>طرف حساب</th><th>دسته‌بندی</th><th>مبلغ (ریال)</th><th>روش</th><th>پیگیری / مرجع</th><th>توضیحات</th><th>عملیات</th>
+                  <th>نوع</th><th>تاریخ</th><th>طرف حساب</th><th>بابت</th><th>مبلغ (ریال)</th><th>روش</th><th>پیگیری / مرجع</th><th>توضیحات</th><th>عملیات</th>
                 </tr>
               </thead>
               <tbody id="paymentsTableBody"></tbody>
@@ -911,14 +911,14 @@
       <!-- لیست فاکتورها -->
       <section id="tab-transactions" class="hidden">
         <div class="card">
-          <h3>تاریخچه فاکتورهای فروش (برای ویرایش اقلام یا لینک خرید روی «ویرایش / لینک خرید» بزنید)</h3>
+          <h3>لیست فاکتورهای فروش (برای ویرایش اقلام یا لینک خرید روی «ویرایش / لینک خرید» بزنید)</h3>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>شماره فروش</th><th>فاکتورهای خرید متصل</th><th>تاریخ</th><th>مشتری</th><th>اقلام / سایز</th><th>مقدار</th>
                   <th>خرید کل (ریال)</th><th>فروش کل (ریال)</th><th>۲۰٪ مغازه</th>
-                  <th>سود خالص</th><th>وضعیت خرید</th><th>وضعیت ۲۰٪</th><th>عملیات</th>
+                  <th>سود خودت</th><th>پول خرید دادی؟</th><th>۲۰٪ زدی؟</th><th>عملیات</th>
                 </tr>
               </thead>
               <tbody id="txTableBody"></tbody>
@@ -945,7 +945,7 @@
           <h3>لیست مشتریان</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>نام مشتری</th><th>شماره تماس</th><th>آدرس / توضیحات</th><th>تعداد فاکتور</th><th>دریافت / پرداخت سریع</th><th>حذف</th></tr></thead>
+              <thead><tr><th>نام مشتری</th><th>شماره تماس</th><th>آدرس / توضیحات</th><th>تعداد فاکتور</th><th>گرفتن / دادن پول سریع</th><th>حذف</th></tr></thead>
               <tbody id="customersTableBody"></tbody>
             </table>
           </div>
@@ -957,10 +957,10 @@
   <!-- مودال ویرایش دریافت / پرداخت -->
   <div id="editPayModal" class="modal-overlay hidden" onclick="if(event.target===this) closeEditPayModal()">
     <div class="card" style="max-width:540px; width:100%; box-shadow:0 24px 60px rgba(15,31,56,0.28);">
-      <h3>✏️ ویرایش تراکنش دریافت / پرداخت</h3>
+      <h3>✏️ ویرایش پول گرفتن / پول دادن</h3>
       <div class="pay-type-toggle">
-        <button type="button" id="editPayBtnOut" class="pay-opt" onclick="setEditPayType('out')">↑ پرداخت وجه</button>
-        <button type="button" id="editPayBtnIn" class="pay-opt" onclick="setEditPayType('in')">↓ دریافت وجه</button>
+        <button type="button" id="editPayBtnOut" class="pay-opt" onclick="setEditPayType('out')">↑ پول دادی (پرداخت)</button>
+        <button type="button" id="editPayBtnIn" class="pay-opt" onclick="setEditPayType('in')">↓ پول گرفتی (دریافت)</button>
       </div>
       <input type="hidden" id="editPayType" value="out" />
 
@@ -981,20 +981,20 @@
           <input type="text" inputmode="numeric" class="num-input" id="editPayAmount" required oninput="formatInputThousands(this)" />
         </div>
         <div>
-          <label>دسته‌بندی</label>
+          <label>بابت چی؟</label>
           <select id="editPayCategory">
-            <option value="تسویه خرید / کالا">تسویه خرید / کالا</option>
-            <option value="تسویه ۲۰٪ صاحب مغازه">تسویه ۲۰٪ صاحب مغازه</option>
-            <option value="دریافت از مشتری">دریافت از مشتری</option>
-            <option value="هزینه جاری / اجاره">هزینه جاری / اجاره</option>
-            <option value="حمل‌ونقل / باربری">حمل‌ونقل / باربری</option>
+            <option value="تسویه خرید / کالا">پول خرید / کالا</option>
+            <option value="تسویه ۲۰٪ صاحب مغازه">۲۰٪ صاحب مغازه</option>
+            <option value="دریافت از مشتری">پول از مشتری</option>
+            <option value="هزینه جاری / اجاره">هزینه / اجاره</option>
+            <option value="حمل‌ونقل / باربری">کرایه بار</option>
             <option value="حقوق / دستمزد">حقوق / دستمزد</option>
-            <option value="برداشت / واریز شخصی">برداشت / واریز شخصی</option>
+            <option value="برداشت / واریز شخصی">برداشت شخصی</option>
             <option value="سایر">سایر</option>
           </select>
         </div>
         <div>
-          <label>روش پرداخت / دریافت</label>
+          <label>چطور؟</label>
           <select id="editPayMethod">
             <option value="کارت‌به‌کارت">کارت‌به‌کارت</option>
             <option value="پایا / ساتنا">پایا / ساتنا</option>
@@ -1015,7 +1015,7 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <button type="button" class="btn btn-danger" onclick="deleteEditingPayment()">حذف تراکنش</button>
+        <button type="button" class="btn btn-danger" onclick="deleteEditingPayment()">حذف</button>
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn btn-outline" onclick="closeEditPayModal()">انصراف</button>
           <button type="button" class="btn btn-success" onclick="saveEditPayment()">ذخیره تغییرات</button>
@@ -1062,9 +1062,9 @@
       <div class="preview-box" style="margin-top:10px;">
         <div class="preview-item"><span>خرید کل متصل‌شده</span><strong id="editPrevBuy" class="text-amber">0 ریال</strong></div>
         <div class="preview-item"><span>فروش کل</span><strong id="editPrevSell">0 ریال</strong></div>
-        <div class="preview-item"><span>سود ناخالص</span><strong id="editPrevGross">0 ریال</strong></div>
+        <div class="preview-item"><span>کل سود قبل از ۲۰٪</span><strong id="editPrevGross">0 ریال</strong></div>
         <div class="preview-item"><span>۲۰٪ صاحب مغازه</span><strong id="editPrev20" class="text-red">0 ریال</strong></div>
-        <div class="preview-item"><span>سود خالص جدید</span><strong id="editPrevNet" class="text-green">0 ریال</strong></div>
+        <div class="preview-item"><span>سود خودت</span><strong id="editPrevNet" class="text-green">0 ریال</strong></div>
       </div>
 
       <div style="margin-bottom:12px;">
@@ -1124,7 +1124,7 @@
         <div><label>زیرتیتر فعالیت</label><input type="text" id="sellerSubInput" /></div>
       </div>
 
-      <label>نام صاحب مغازه / صاحب کار (برای کسر خودکار پرداختی‌ها)</label>
+      <label>نام صاحب مغازه / صاحب کار</label>
       <input type="text" id="ownerNameInput" style="margin-bottom:10px;" />
 
       <label>شماره موبایل / تماس</label>
@@ -1333,7 +1333,7 @@
       const map = new Map();
       if (ownerName && ownerName.trim()) map.set(ownerName.trim().toLowerCase(), { name: ownerName.trim(), tag: 'صاحب مغازه' });
       customers.forEach(c => { if (c && c.name && c.name.trim()) map.set(c.name.trim().toLowerCase(), { name: c.name.trim(), tag: c.phone || 'مشتری' }); });
-      purchases.forEach(p => { if (p && p.supplier && p.supplier.trim() && !map.has(p.supplier.trim().toLowerCase())) map.set(p.supplier.trim().toLowerCase(), { name: p.supplier.trim(), tag: 'تأمین‌کننده' }); });
+      purchases.forEach(p => { if (p && p.supplier && p.supplier.trim() && !map.has(p.supplier.trim().toLowerCase())) map.set(p.supplier.trim().toLowerCase(), { name: p.supplier.trim(), tag: 'فروشنده' }); });
       transactions.forEach(t => { if (t && t.customer && t.customer.trim() && !map.has(t.customer.trim().toLowerCase())) map.set(t.customer.trim().toLowerCase(), { name: t.customer.trim(), tag: 'مشتری' }); });
       payments.forEach(p => { if (p && p.party && p.party.trim() && !map.has(p.party.trim().toLowerCase())) map.set(p.party.trim().toLowerCase(), { name: p.party.trim(), tag: 'طرف‌حساب' }); });
       return Array.from(map.values());
@@ -1495,7 +1495,7 @@
     }
     function deleteEditingPayment() {
       if (!editingPayId) return;
-      if (!confirm('این تراکنش دریافت/پرداخت حذف شود؟')) return;
+      if (!confirm('این مورد حذف شود؟')) return;
       payments = payments.filter(p => p.id !== editingPayId);
       saveLocal(); renderAll(); syncToSheet(); closeEditPayModal();
     }
@@ -1553,7 +1553,7 @@
       document.getElementById('purDate').value = getTodayJalaliStr();
       document.getElementById('purNumber').value = String(nextPurNumber);
       renderPurDraftItems(); updatePurPreview(); saveLocal(); renderAll(); syncToSheet();
-      alert(`فاکتور خرید شماره ${number} ثبت شد و به بدهی ${supplier} اضافه گردید.`);
+      alert(`فاکتور خرید شماره ${number} ثبت شد.`);
     }
     function togglePurPaid(id) { const p = purchases.find(x => x.id === id); if (p) { p.isPaid = !p.isPaid; saveLocal(); renderAll(); syncToSheet(); } }
     function deletePurchase(id) { if (!confirm('این فاکتور خرید حذف شود؟')) return; purchases = purchases.filter(x => x.id !== id); selectedPurchaseIds.delete(id); editSelectedPurchaseIds.delete(id); saveLocal(); renderAll(); syncToSheet(); }
@@ -1734,7 +1734,7 @@
 
       saveLocal(); renderAll(); syncToSheet();
       closeEditTxModal();
-      alert(`فاکتور #${tx.linkCode} به‌روزرسانی شد و سود خالص دوباره محاسبه گردید.`);
+      alert(`فاکتور #${tx.linkCode} به‌روزرسانی شد و سود دوباره حساب شد.`);
     }
 
     /* ================== شمارنده‌های ترتیبی ================== */
@@ -1871,16 +1871,16 @@
       e.target.reset(); document.getElementById('payDate').value = getTodayJalaliStr(); setPayType(type);
       saveLocal(); renderAll(); syncToSheet();
     }
-    function deletePayment(id) { if (!confirm('این تراکنش حذف شود؟')) return; payments = payments.filter(p => p.id !== id); saveLocal(); renderAll(); syncToSheet(); }
+    function deletePayment(id) { if (!confirm('این مورد حذف شود؟')) return; payments = payments.filter(p => p.id !== id); saveLocal(); renderAll(); syncToSheet(); }
     function renderPayments() {
       const fType = document.getElementById('payFilterType').value;
       const search = (document.getElementById('paySearch').value || '').trim().toLowerCase();
       let totalIn = 0, totalOut = 0, cntIn = 0, cntOut = 0;
       payments.forEach(p => { if (p.type === 'in') { totalIn += Number(p.amount); cntIn++; } else { totalOut += Number(p.amount); cntOut++; } });
       document.getElementById('payTotalIn').textContent = fmt(totalIn) + ' ریال';
-      document.getElementById('payCountIn').textContent = fmt(cntIn) + ' تراکنش';
+      document.getElementById('payCountIn').textContent = fmt(cntIn) + ' بار';
       document.getElementById('payTotalOut').textContent = fmt(totalOut) + ' ریال';
-      document.getElementById('payCountOut').textContent = fmt(cntOut) + ' تراکنش';
+      document.getElementById('payCountOut').textContent = fmt(cntOut) + ' بار';
       document.getElementById('payNetBalance').textContent = fmt(totalIn - totalOut) + ' ریال';
 
       const list = payments.filter(p => {
@@ -1890,7 +1890,7 @@
       });
       document.getElementById('paymentsTableBody').innerHTML = list.map(p => `
         <tr>
-          <td><span class="badge ${p.type === 'in' ? 'badge-paid' : 'badge-unpaid'}">${p.type === 'in' ? '↓ دریافت' : '↑ پرداخت'}</span></td>
+          <td><span class="badge ${p.type === 'in' ? 'badge-paid' : 'badge-unpaid'}">${p.type === 'in' ? '↓ گرفتی' : '↑ دادی'}</span></td>
           <td><strong>${toJalaliDisplay(p.date)}</strong></td>
           <td><strong>${p.party}</strong></td>
           <td>${p.category || '-'}</td>
@@ -1902,7 +1902,7 @@
             <button class="btn btn-sm btn-warning" onclick="openEditPayModal('${p.id}')">ویرایش</button>
             <button class="btn btn-danger" onclick="deletePayment('${p.id}')">حذف</button>
           </td>
-        </tr>`).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--muted);">هنوز تراکنشی ثبت نشده است.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--muted);">هنوز موردی ثبت نشده است.</td></tr>';
     }
 
     /* ================== فاکتور فروش ================== */
@@ -2398,11 +2398,11 @@
       const ownerBalanceDue = (ownerTotalBuy + unpaid20All + ownerReceived) - ownerPaid;
 
       document.getElementById('statNetProfit').textContent = fmt(netMonth) + ' ریال';
-      document.getElementById('statGrossProfit').textContent = 'سود ناخالص: ' + fmt(grossMonth) + ' ریال';
+      document.getElementById('statGrossProfit').textContent = 'کل سود قبل از ۲۰٪: ' + fmt(grossMonth) + ' ریال';
       document.getElementById('statTotalRevenue').textContent = fmt(totalRevenue) + ' ریال';
       document.getElementById('statTxCount').textContent = fmt(transactions.length) + ' فاکتور کل';
       document.getElementById('statUnpaid20').textContent = fmt(unpaid20All) + ' ریال';
-      document.getElementById('statPaid20').textContent = 'پرداخت‌شده: ' + fmt(paid20All) + ' ریال';
+      document.getElementById('statPaid20').textContent = 'پول‌هایی که داده‌ای: ' + fmt(paid20All) + ' ریال';
 
       document.getElementById('repOwnerName').textContent = ownerName;
       document.getElementById('repOwnerBtnName').textContent = ownerName;
@@ -2412,13 +2412,13 @@
 
       const ownerBalEl = document.getElementById('ownerBalanceDue');
       if (ownerBalanceDue > 0) {
-        ownerBalEl.textContent = fmt(ownerBalanceDue) + ' ریال به او بدهکار هستید';
+        ownerBalEl.textContent = 'باید ' + fmt(ownerBalanceDue) + ' ریال به او بدهی';
         ownerBalEl.className = 'text-red';
       } else if (ownerBalanceDue < 0) {
-        ownerBalEl.textContent = fmt(Math.abs(ownerBalanceDue)) + ' ریال از او طلبکار هستید';
+        ownerBalEl.textContent = 'باید ' + fmt(Math.abs(ownerBalanceDue)) + ' ریال از او بگیری';
         ownerBalEl.className = 'text-green';
       } else {
-        ownerBalEl.textContent = 'تسویه ✓';
+        ownerBalEl.textContent = 'حساب صاف است ✓';
         ownerBalEl.className = 'text-green';
       }
 
@@ -2430,7 +2430,7 @@
           <td>${p.size}</td>
           <td>${fmt(p.meters)}</td>
           <td class="text-amber"><strong>${fmt(p.totalBuy)}</strong></td>
-          <td><span class="badge ${p.isPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="togglePurPaid('${p.id}')">${p.isPaid ? 'تسویه شد' : 'پرداخت‌نشده'}</span></td>
+          <td><span class="badge ${p.isPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="togglePurPaid('${p.id}')">${p.isPaid ? 'پول دادی ✓' : 'پول نداده‌ای'}</span></td>
           <td><button class="btn btn-danger" onclick="deletePurchase('${p.id}')">حذف</button></td>
         </tr>`).join('') || '<tr><td colspan="8" style="text-align:center; color:var(--muted);">هنوز فاکتور خریدی ثبت نشده است.</td></tr>';
 
@@ -2455,11 +2455,11 @@
             <td class="text-green">${fmt(totalIn)}</td>
             <td class="text-red">${fmt(totalOut)}</td>
             <td class="${remain > 0 ? 'text-red' : (remain < 0 ? 'text-amber' : 'text-green')}">
-              <strong>${remain > 0 ? fmt(remain) + ' ریال بدهکار است (طلب شما)' : (remain < 0 ? fmt(Math.abs(remain)) + ' ریال بستانکار است (بدهی شما)' : 'تسویه ✓')}</strong>
+              <strong>${remain > 0 ? 'باید ' + fmt(remain) + ' ریال به تو بدهد' : (remain < 0 ? 'باید ' + fmt(Math.abs(remain)) + ' ریال به او بدهی' : 'حساب صاف است ✓')}</strong>
             </td>
             <td style="display:flex; gap:6px;">
-              <button class="btn btn-sm btn-success" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">+ دریافت</button>
-              <button class="btn btn-sm btn-danger" onclick="quickPayToParty('${safeName}','out','تسویه خرید / کالا')">+ پرداخت</button>
+              <button class="btn btn-sm btn-success" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">+ پول گرفتی</button>
+              <button class="btn btn-sm btn-danger" onclick="quickPayToParty('${safeName}','out','تسویه خرید / کالا')">+ پول دادی</button>
             </td>
           </tr>`;
       }).join('') || '<tr><td colspan="8" style="text-align:center; color:var(--muted);">هنوز مشتری ثبت نشده است.</td></tr>';
@@ -2470,8 +2470,8 @@
         return `<tr>
           <td><strong>${c.name}</strong></td><td dir="ltr">${c.phone || '-'}</td><td style="color:var(--muted);">${c.note || '-'}</td><td>${fmt(count)} فاکتور</td>
           <td style="display:flex; gap:6px;">
-            <button class="btn btn-sm btn-success" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">↓ دریافت</button>
-            <button class="btn btn-sm btn-danger" onclick="quickPayToParty('${safeName}','out','تسویه خرید / کالا')">↑ پرداخت</button>
+            <button class="btn btn-sm btn-success" onclick="quickPayToParty('${safeName}','in','دریافت از مشتری')">↓ پول گرفتی</button>
+            <button class="btn btn-sm btn-danger" onclick="quickPayToParty('${safeName}','out','تسویه خرید / کالا')">↑ پول دادی</button>
           </td>
           <td><button class="btn btn-danger" onclick="deleteCustomer('${safeName}')">حذف</button></td>
         </tr>`;
@@ -2493,7 +2493,7 @@
             <td>${fmt(t.sellTotal)}</td>
             <td class="text-red">${fmt(share)}</td>
             <td class="text-green"><strong>${fmt(t.netProfit)}</strong></td>
-            <td><span class="badge ${t.isBuyPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','isBuyPaid')">${t.isBuyPaid ? 'تسویه شد' : 'بدهکار'}</span></td>
+            <td><span class="badge ${t.isBuyPaid ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','isBuyPaid')">${t.isBuyPaid ? 'پول دادی ✓' : 'پول نداده‌ای'}</span></td>
             <td><span class="badge ${isPaid20 ? 'badge-paid' : 'badge-unpaid'}" onclick="toggleStatus('${t.id}','is20Paid')">${isPaid20 ? 'زده شد ✓' : 'زده نشده'}</span></td>
             <td style="display:flex; gap:5px;">
               <button class="btn btn-sm btn-warning" onclick="openEditTxModal('${t.id}')">ویرایش / لینک خرید</button>
