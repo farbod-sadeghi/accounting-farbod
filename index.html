@@ -496,6 +496,39 @@
         </div>
       </div>
 
+      <!-- Direct Proforma Builder Form -->
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <b style="font-size:14px;">صدور مستقیم پیش‌فاکتور (بدون نیاز به ثبت فاکتور فروش)</b>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="clearProformaForm()">پاک کردن فرم</button>
+            <button class="btn btn-sm btn-ok" onclick="convertProformaToSale()">تبدیل به فاکتور فروش</button>
+          </div>
+        </div>
+        <div class="grid grid-4" style="margin-bottom:12px;">
+          <div class="field"><label>شماره پیش‌فاکتور</label><input id="pfi-no" type="text" placeholder="مثلاً PF-1001" oninput="syncProformaPreview()"></div>
+          <div class="field"><label>تاریخ</label><input id="pfi-date" type="text" placeholder="1405/10/06" oninput="syncProformaPreview()"></div>
+          <div class="field"><label>نام مشتری</label><input id="pfi-customer" type="text" placeholder="نام خریدار" oninput="syncProformaPreview()"></div>
+          <div class="field"><label>توضیحات / اعتبار</label><input id="pfi-note" type="text" placeholder="مثلاً اعتبار قیمت ۲۴ ساعت" oninput="syncProformaPreview()"></div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:10px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36%;">شرح کالا</th>
+                <th style="width:12%;">تعداد / متراژ</th>
+                <th style="width:18%;">فی واحد</th>
+                <th style="width:12%;">تخفیف (٪)</th>
+                <th style="width:14%;">جمع خالص</th>
+                <th style="width:8%;">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="pfi-rows"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-sm" onclick="addProformaRow()">+ افزودن ردیف کالا</button>
+      </div>
+
       <div id="inv-print-area" class="inv-paper">
         <div class="inv-head">
           <div>
@@ -1045,6 +1078,102 @@ function viewProforma(id) {
   document.getElementById('proforma-source').value = id;
   loadProformaFromInvoice();
 }
+
+// ================= DIRECT PROFORMA BUILDER =================
+function addProformaRow(item = null) {
+  const tbody = document.getElementById('pfi-rows');
+  if (!tbody) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="pf-r-name" value="${item?.name || ''}" placeholder="شرح کالا" oninput="syncProformaPreview()"></td>
+    <td><input type="number" class="pf-r-qty" value="${item?.qty ?? 1}" min="0" step="any" oninput="syncProformaPreview()"></td>
+    <td><input type="number" class="pf-r-price" value="${item?.price ?? 0}" min="0" step="any" oninput="syncProformaPreview()"></td>
+    <td><input type="number" class="pf-r-disc" value="${item?.disc ?? 0}" min="0" max="100" step="0.1" oninput="syncProformaPreview()" placeholder="0"></td>
+    <td class="pf-r-net" style="font-weight:700;">۰</td>
+    <td><button class="btn btn-sm btn-danger" onclick="this.closest('tr').remove();syncProformaPreview()">×</button></td>`;
+  tbody.appendChild(tr);
+  syncProformaPreview();
+}
+
+function clearProformaForm() {
+  document.getElementById('proforma-source').value = '';
+  document.getElementById('pfi-no').value = 'PF-' + Math.floor(1000 + Math.random()*9000);
+  document.getElementById('pfi-date').value = todayShamsi();
+  document.getElementById('pfi-customer').value = '';
+  document.getElementById('pfi-note').value = '';
+  document.getElementById('pfi-rows').innerHTML = '';
+  addProformaRow();
+  syncProformaPreview();
+}
+
+function syncProformaPreview() {
+  const rows = [...document.querySelectorAll('#pfi-rows tr')];
+  let gross = 0, discAmt = 0, net = 0;
+  const items = [];
+  rows.forEach((tr, idx) => {
+    const name = tr.querySelector('.pf-r-name').value.trim();
+    const qty = Number(tr.querySelector('.pf-r-qty').value) || 0;
+    const price = Number(tr.querySelector('.pf-r-price').value) || 0;
+    const disc = Math.min(100, Math.max(0, Number(tr.querySelector('.pf-r-disc').value) || 0));
+    const r = calcRow(qty, price, disc, 0);
+    tr.querySelector('.pf-r-net').textContent = fmt(r.net);
+    if (name || price > 0) {
+      gross += r.gross; discAmt += r.discAmt; net += r.net;
+      items.push({ name: name || '—', qty, price, disc, net: r.net });
+    }
+  });
+  document.getElementById('pf-title').textContent = 'پیش‌فاکتور فروش';
+  document.getElementById('pf-customer').textContent = document.getElementById('pfi-customer').value.trim() || '—';
+  document.getElementById('pf-no').textContent = document.getElementById('pfi-no').value.trim() || '—';
+  document.getElementById('pf-date').textContent = document.getElementById('pfi-date').value.trim() || todayShamsi();
+  document.getElementById('pf-note').textContent = document.getElementById('pfi-note').value.trim() || '—';
+  document.getElementById('pf-sheba').textContent = state.settings.sheba || '—';
+  document.getElementById('pf-card').textContent = state.settings.card || '—';
+  document.getElementById('pf-owner').textContent = state.settings.owner || 'برق و صنعت صادقی';
+  document.getElementById('pf-tbody').innerHTML = items.map((it, idx) => `
+    <tr>
+      <td>${idx+1}</td>
+      <td style="text-align:right;">${it.name}</td>
+      <td>${fmt(it.qty)}</td>
+      <td>${fmt(it.price)}</td>
+      <td>${it.disc || 0}٪</td>
+      <td><b>${fmt(it.net)}</b></td>
+    </tr>`).join('');
+  document.getElementById('pf-gross').textContent = fmt(gross);
+  document.getElementById('pf-disc').textContent = fmt(discAmt);
+  document.getElementById('pf-net').textContent = fmt(net);
+}
+
+function convertProformaToSale() {
+  const rows = [...document.querySelectorAll('#pfi-rows tr')];
+  const items = [];
+  let gross = 0, discAmt = 0, net = 0;
+  rows.forEach(tr => {
+    const name = tr.querySelector('.pf-r-name').value.trim();
+    if (!name) return;
+    const qty = Number(tr.querySelector('.pf-r-qty').value) || 0;
+    const price = Number(tr.querySelector('.pf-r-price').value) || 0;
+    const disc = Math.min(100, Math.max(0, Number(tr.querySelector('.pf-r-disc').value) || 0));
+    const r = calcRow(qty, price, disc, 0);
+    gross += r.gross; discAmt += r.discAmt; net += r.net;
+    items.push({ name, qty, price, disc, cost: 0, netUnit: r.netUnit, net: r.net });
+  });
+  if (!items.length) return alert('حداقل یک ردیف کالا در پیش‌فاکتور وارد کنید.');
+  const inv = {
+    id: uid(),
+    kind: 'sale',
+    no: document.getElementById('pfi-no').value.trim() || 'S-' + Math.floor(1000 + Math.random()*9000),
+    date: document.getElementById('pfi-date').value.trim() || todayShamsi(),
+    customer: document.getElementById('pfi-customer').value.trim() || 'مشتری عمومی',
+    note: document.getElementById('pfi-note').value.trim(),
+    items, gross, discAmt, net, profit: 0, shareAmt: 0, settled: false
+  };
+  state.invoices.unshift(inv);
+  saveLocal();
+  renderAll();
+  alert('پیش‌فاکتور با موفقیت به فاکتور فروش تبدیل شد! برای ثبت سود و سهم ۲۰٪ می‌توانید فی خرید را از لیست فاکتورها ویرایش کنید.');
+}
+
 function loadProformaFromInvoice() {
   const id = document.getElementById('proforma-source').value;
   const inv = state.invoices.find(i => i.id === id);
@@ -1069,6 +1198,12 @@ function loadProformaFromInvoice() {
   document.getElementById('pf-gross').textContent = fmt(inv.gross);
   document.getElementById('pf-disc').textContent = fmt(inv.discAmt);
   document.getElementById('pf-net').textContent = fmt(inv.net);
+  document.getElementById('pfi-no').value = inv.no || '';
+  document.getElementById('pfi-date').value = inv.date || '';
+  document.getElementById('pfi-customer').value = inv.customer || '';
+  document.getElementById('pfi-note').value = inv.note || '';
+  document.getElementById('pfi-rows').innerHTML = '';
+  (inv.items||[]).forEach(it => addProformaRow(it));
 }
 async function downloadInvoicePNG() {
   const el = document.getElementById('inv-print-area');
@@ -1248,6 +1383,7 @@ function initApp() {
   document.getElementById('tr-date').value = todayShamsi();
   if (!document.getElementById('sale-rows').children.length) addRow('sale');
   if (!document.getElementById('buy-rows').children.length) addRow('buy');
+  if (document.getElementById('pfi-rows') && !document.getElementById('pfi-rows').children.length) clearProformaForm();
   renderAll();
 }
 
