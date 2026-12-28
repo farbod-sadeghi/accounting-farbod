@@ -50,7 +50,7 @@
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden; transition: background .3s, color .3s; }
   #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   .paper-grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.035; background-image: radial-gradient(var(--ink) 0.6px, transparent 0.6px); background-size: 4px 4px; }
-  .app-shell { position: relative; z-index: 2; max-width: 1440px; margin: 0 auto; padding: 18px 18px 96px; }
+  .app-shell { position: relative; z-index: 2; max-width: 1460px; margin: 0 auto; padding: 18px 18px 96px; }
   .glass { background: var(--bg-elev); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
   .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; margin-bottom: 18px; }
   .brand { display: flex; align-items: center; gap: 12px; }
@@ -69,7 +69,7 @@
   .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
   .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
   .card { padding: 18px; margin-bottom: 16px; }
-  .card-title { margin: 0 0 14px; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-title { margin: 0 0 14px; font-size: 16px; font-weight: 800; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   .grid { display: grid; gap: 14px; }
   .grid-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
   .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
@@ -89,7 +89,7 @@
   th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
   th { background: var(--surface-2); font-weight: 700; font-size: 12px; white-space: nowrap; }
   tr:last-child td { border-bottom: none; }
-  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
   .b-sale { background: var(--ok-soft); color: var(--ok); }
   .b-buy { background: var(--accent-soft); color: var(--accent); }
   .b-warn { background: var(--warn-soft); color: var(--warn); }
@@ -110,7 +110,7 @@
   /* Modal */
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px; }
   .modal-backdrop.open { display: flex; }
-  .modal { width: 100%; max-width: 920px; max-height: 92vh; overflow-y: auto; padding: 20px; }
+  .modal { width: 100%; max-width: 980px; max-height: 92vh; overflow-y: auto; padding: 20px; }
 
   /* Login Overlay */
   #login-overlay { position: fixed; inset: 0; z-index: 120; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 18px; }
@@ -134,7 +134,7 @@
   }
   .inv-paper * { color: #16263b; }
   .inv-head {
-    background: #16263b;
+    background: #16263b !important;
     color: #fbf8f1 !important;
     padding: 18px 22px;
     border-radius: 4px;
@@ -145,25 +145,82 @@
     margin-bottom: 16px;
   }
   .inv-head h2, .inv-head p, .inv-head span, .inv-head div { color: #fbf8f1 !important; margin: 0; }
-  .inv-head-badge { background: #d6c39c; color: #16263b !important; padding: 6px 14px; border-radius: 4px; font-weight: 800; font-size: 14px; }
-  .inv-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #f2ecde; border: 1px solid #d5cab2; padding: 12px 14px; border-radius: 4px; margin-bottom: 14px; font-size: 13px; }
+  .inv-head-badge { background: #d6c39c !important; color: #16263b !important; padding: 6px 14px; border-radius: 4px; font-weight: 800; font-size: 14px; }
+  .inv-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #f2ecde !important; border: 1px solid #d5cab2; padding: 12px 14px; border-radius: 4px; margin-bottom: 14px; font-size: 13px; }
   .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
   .inv-table th { background: #16263b !important; color: #fbf8f1 !important; padding: 9px 8px; border: 1px solid #16263b; font-size: 12px; text-align: center; }
-  .inv-table td { border: 1px solid #c9be9e; padding: 8px; font-size: 12.5px; text-align: center; background: #fffdf7; }
-  .inv-table tr:nth-child(even) td { background: #f6f1e6; }
+  .inv-table td { border: 1px solid #c9be9e; padding: 8px; font-size: 12.5px; text-align: center; background: #fffdf7 !important; }
+  .inv-table tr:nth-child(even) td { background: #f6f1e6 !important; }
   .inv-totals { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 10px; }
-  .inv-bank { flex: 1; background: #f2ecde; border: 1px solid #d5cab2; padding: 10px 12px; border-radius: 4px; font-size: 12px; line-height: 1.8; }
+  .inv-bank { flex: 1; background: #f2ecde !important; border: 1px solid #d5cab2; padding: 10px 12px; border-radius: 4px; font-size: 12px; line-height: 1.8; }
   .inv-sum-box { width: 280px; border: 2px solid #16263b; border-radius: 4px; overflow: hidden; }
-  .inv-sum-row { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #d5cab2; font-size: 13px; background: #fffdf7; }
-  .inv-sum-row.final { background: #16263b; color: #fbf8f1 !important; font-weight: 800; font-size: 14px; border-bottom: none; }
+  .inv-sum-row { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #d5cab2; font-size: 13px; background: #fffdf7 !important; }
+  .inv-sum-row.final { background: #16263b !important; color: #fbf8f1 !important; font-weight: 800; font-size: 14px; border-bottom: none; }
   .inv-sum-row.final span { color: #fbf8f1 !important; }
   .inv-sign { display: flex; justify-content: space-between; margin-top: 26px; padding-top: 12px; border-top: 1px dashed #b9ac8e; font-size: 12px; text-align: center; }
   .inv-sign > div { width: 45%; }
 
+
+  /* Mobile responsive fixes for Invoice Preview */
+  @media (max-width: 680px) {
+    .inv-paper { padding: 14px; }
+    .inv-head { flex-direction: column; align-items: flex-start; padding: 14px; }
+    .inv-head-badge { align-self: flex-start; }
+    .inv-meta { grid-template-columns: 1fr; }
+    .inv-totals { flex-direction: column; align-items: stretch; gap: 12px; }
+    .inv-sum-box { width: 100% !important; }
+    .inv-bank { width: 100%; }
+    .inv-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .inv-table { min-width: 560px; }
+    .inv-sign { flex-direction: column; gap: 24px; align-items: center; }
+    .inv-sign > div { width: 100%; }
+  }
+
+  /* Print fix: Prevent blank page 2 & preserve colors */
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  /* PRINT FIX: Preserve exact Navy & Beige colors in A4 print / PDF */
   @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    html, body {
+      background: #fbf8f1 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
     body * { visibility: hidden; }
     #inv-print-area, #inv-print-area * { visibility: visible; }
-    #inv-print-area { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
+    body {
+      overflow: hidden !important;
+    }
+    .app-shell {
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    #inv-print-area {
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 18px !important;
+      border: 2px solid #16263b !important;
+      box-shadow: none !important;
+      background: #fbf8f1 !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    .inv-totals, .inv-sign, .inv-head, .inv-meta {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
   }
 </style>
 </head>
@@ -202,7 +259,7 @@
       <div class="brand-badge">ص</div>
       <div>
         <h1>برق و صنعت صادقی</h1>
-        <p>سیستم جامع حسابداری، فاکتور با تخفیف ردیفی و تسویه سهم ۲۰٪</p>
+        <p>سیستم جامع حسابداری، تخفیف ردیفی، پیگیری کامل فاکتورها و تسویه سهم ۲۰٪</p>
       </div>
     </div>
     <div class="top-actions">
@@ -217,7 +274,7 @@
     <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">۱. داشبورد</button>
     <button class="tab-btn" data-tab="sale" onclick="switchTab('sale')">۲. ثبت فروش</button>
     <button class="tab-btn" data-tab="purchase" onclick="switchTab('purchase')">۳. ثبت خرید</button>
-    <button class="tab-btn" data-tab="invoices" onclick="switchTab('invoices')">۴. لیست فاکتورها</button>
+    <button class="tab-btn" data-tab="invoices" onclick="switchTab('invoices')">۴. لیست و پیگیری فاکتورها</button>
     <button class="tab-btn" data-tab="treasury" onclick="switchTab('treasury')">۵. خزانه و پرداخت</button>
     <button class="tab-btn" data-tab="settlement" onclick="switchTab('settlement')">۶. تسویه سهم ۲۰٪</button>
     <button class="tab-btn" data-tab="proforma" onclick="switchTab('proforma')">۷. پیش‌فاکتور و چاپ</button>
@@ -326,16 +383,27 @@
     </div>
   </section>
 
-  <!-- 4. UNIFIED INVOICES -->
+  <!-- 4. UNIFIED & TRACKABLE INVOICES -->
   <section id="tab-invoices" class="section">
+    <div class="grid grid-4" style="margin-bottom:14px;">
+      <div class="kpi"><div class="label">تعداد کل فاکتورها</div><div class="val" id="inv-kpi-count">۰</div><div class="sub" id="inv-kpi-split">فروش: ۰ | خرید: ۰</div></div>
+      <div class="kpi"><div class="label">جمع کل مبلغ فیلترشده</div><div class="val" id="inv-kpi-sum">۰</div><div class="sub">پس از کسر تخفیف ردیفی</div></div>
+      <div class="kpi"><div class="label">فاکتورهای باز / در انتظار</div><div class="val" id="inv-kpi-pending" style="color:var(--warn);">۰</div><div class="sub">نیازمند پیگیری پرداخت</div></div>
+      <div class="kpi"><div class="label">فاکتورهای تسویه‌شده</div><div class="val" id="inv-kpi-done" style="color:var(--ok);">۰</div><div class="sub">مختومه و کامل</div></div>
+    </div>
     <div class="glass card">
       <div class="card-title">
-        <span>لیست یکپارچه فاکتورهای فروش و خرید</span>
-        <div style="display:flex;gap:8px;">
-          <select id="inv-filter" style="width:150px;padding:6px 10px;" onchange="renderInvoices()">
+        <span>لیست یکپارچه و قابل پیگیری فاکتورهای فروش و خرید</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="inv-filter" style="width:140px;padding:6px 10px;" onchange="renderInvoices()">
             <option value="all">همه فاکتورها</option>
             <option value="sale">فقط فروش</option>
             <option value="buy">فقط خرید</option>
+          </select>
+          <select id="inv-status-filter" style="width:155px;padding:6px 10px;" onchange="renderInvoices()">
+            <option value="all">همه وضعیت‌ها</option>
+            <option value="pending">در انتظار پیگیری</option>
+            <option value="settled">تسویه‌شده</option>
           </select>
         </div>
       </div>
@@ -347,10 +415,11 @@
               <th>شماره</th>
               <th>تاریخ</th>
               <th>مشتری / تأمین‌کننده</th>
-              <th>جمع قبل تخفیف</th>
+              <th>اقلام</th>
               <th>تخفیف ردیفی</th>
               <th>مبلغ خالص</th>
               <th>سود / سهم ۲۰٪</th>
+              <th>وضعیت پیگیری</th>
               <th>عملیات</th>
             </tr>
           </thead>
@@ -419,10 +488,10 @@
       <div class="card-title">
         <span>پیش‌نمایش، چاپ A4 و خروجی عکس PNG فاکتور صادقی</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <select id="proforma-source" style="width:220px;padding:6px 10px;" onchange="loadProformaFromInvoice()">
+          <select id="proforma-source" style="width:240px;padding:6px 10px;" onchange="loadProformaFromInvoice()">
             <option value="">— انتخاب از فاکتورهای ثبت‌شده —</option>
           </select>
-          <button class="btn" onclick="window.print()">چاپ A4</button>
+          <button class="btn" onclick="window.print()">چاپ A4 رنگی</button>
           <button class="btn btn-primary" onclick="downloadInvoicePNG()">دانلود عکس PNG</button>
         </div>
       </div>
@@ -441,7 +510,7 @@
           <div><b>تاریخ:</b> <span id="pf-date">—</span></div>
           <div><b>توضیحات:</b> <span id="pf-note">—</span></div>
         </div>
-        <table class="inv-table">
+        <div class="inv-table-wrap"><table class="inv-table">
           <thead>
             <tr>
               <th style="width:6%;">ردیف</th>
@@ -453,7 +522,7 @@
             </tr>
           </thead>
           <tbody id="pf-tbody"></tbody>
-        </table>
+        </table></div>
         <div class="inv-totals">
           <div class="inv-bank">
             <b>اطلاعات پرداخت و حساب بانکی:</b><br>
@@ -514,11 +583,11 @@
   </section>
 </div>
 
-<!-- Edit Invoice Modal -->
+<!-- Invoice Details & Edit Modal -->
 <div class="modal-backdrop" id="edit-modal">
   <div class="glass modal">
     <div class="card-title">
-      <span id="edit-modal-title">ویرایش فاکتور</span>
+      <span id="edit-modal-title">ویرایش و پیگیری فاکتور</span>
       <button class="btn btn-sm" onclick="closeEditModal()">بستن</button>
     </div>
     <div id="edit-modal-body"></div>
@@ -773,28 +842,134 @@ function renderKPIs() {
 
 function renderInvoices() {
   const filter = document.getElementById('inv-filter').value;
+  const stFilter = document.getElementById('inv-status-filter').value;
   const q = document.getElementById('global-search').value.trim().toLowerCase();
   const tbody = document.getElementById('invoices-tbody');
+
   const list = state.invoices.filter(i => {
     if (filter !== 'all' && i.kind !== filter) return false;
-    if (q && !(i.no + ' ' + i.customer + ' ' + i.date + ' ' + i.items.map(x=>x.name).join(' ')).toLowerCase().includes(q)) return false;
+    if (stFilter === 'pending' && i.settled) return false;
+    if (stFilter === 'settled' && !i.settled) return false;
+    if (q && !(i.no + ' ' + i.customer + ' ' + i.date + ' ' + (i.note||'') + ' ' + (i.items||[]).map(x=>x.name).join(' ')).toLowerCase().includes(q)) return false;
     return true;
   });
+
+  const saleCount = list.filter(i => i.kind === 'sale').length;
+  const buyCount = list.filter(i => i.kind === 'buy').length;
+  const sumNet = list.reduce((a,b) => a + (b.net||0), 0);
+  const pendingCount = list.filter(i => !i.settled).length;
+  const doneCount = list.filter(i => i.settled).length;
+
+  document.getElementById('inv-kpi-count').textContent = fmt(list.length);
+  document.getElementById('inv-kpi-split').textContent = `فروش: ${fmt(saleCount)} | خرید: ${fmt(buyCount)}`;
+  document.getElementById('inv-kpi-sum').textContent = fmt(sumNet);
+  document.getElementById('inv-kpi-pending').textContent = fmt(pendingCount);
+  document.getElementById('inv-kpi-done').textContent = fmt(doneCount);
+
   tbody.innerHTML = list.map(i => `
     <tr>
       <td><span class="badge ${i.kind==='sale'?'b-sale':'b-buy'}">${i.kind==='sale'?'فروش':'خرید'}</span></td>
       <td><b>${i.no}</b></td>
       <td>${i.date}</td>
       <td>${i.customer}</td>
-      <td>${fmt(i.gross)}</td>
+      <td>${fmt((i.items||[]).length)} قلم</td>
       <td style="color:var(--warn);">${fmt(i.discAmt)}</td>
       <td><b>${fmt(i.net)}</b></td>
       <td>${i.kind==='sale' ? `${fmt(i.profit)} / <b style="color:var(--accent)">${fmt(i.shareAmt)}</b>` : '—'}</td>
+      <td>
+        <button class="btn btn-sm ${i.settled?'btn-ok':''}" onclick="toggleSettle('${i.id}')" title="تغییر وضعیت پیگیری">
+          ${i.settled ? 'تسویه‌شده' : 'در انتظار'}
+        </button>
+      </td>
       <td style="white-space:nowrap;">
+        <button class="btn btn-sm" onclick="openEditInvoice('${i.id}')">جزئیات/ویرایش</button>
         <button class="btn btn-sm" onclick="viewProforma('${i.id}')">چاپ</button>
         <button class="btn btn-sm btn-danger" onclick="deleteInvoice('${i.id}')">حذف</button>
       </td>
-    </tr>`).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--ink-muted);">فاکتوری ثبت نشده است.</td></tr>';
+    </tr>`).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--ink-muted);padding:24px;">فاکتوری مطابق فیلتر یافت نشد.</td></tr>';
+}
+
+function openEditInvoice(id) {
+  const inv = state.invoices.find(i => i.id === id);
+  if (!inv) return;
+  document.getElementById('edit-modal-title').textContent = `${inv.kind==='sale'?'ویرایش فاکتور فروش':'ویرایش فاکتور خرید'} (${inv.no})`;
+  const rowsHtml = (inv.items || []).map((it, idx) => `
+    <tr>
+      <td><input type="text" class="em-name" value="${it.name || ''}"></td>
+      <td><input type="number" class="em-qty" value="${it.qty ?? 1}" step="any"></td>
+      <td><input type="number" class="em-price" value="${it.price ?? 0}" step="any"></td>
+      <td><input type="number" class="em-disc" value="${it.disc ?? 0}" min="0" max="100" step="0.1"></td>
+      ${inv.kind==='sale' ? `<td><input type="number" class="em-cost" value="${it.cost ?? 0}" step="any"></td>` : ''}
+      <td><button class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">×</button></td>
+    </tr>`).join('');
+  document.getElementById('edit-modal-body').innerHTML = `
+    <div class="grid grid-4" style="margin-bottom:12px;">
+      <div class="field"><label>شماره فاکتور</label><input id="em-no" value="${inv.no}"></div>
+      <div class="field"><label>تاریخ</label><input id="em-date" value="${inv.date}"></div>
+      <div class="field"><label>مشتری / تأمین‌کننده</label><input id="em-customer" value="${inv.customer}"></div>
+      <div class="field"><label>وضعیت پیگیری</label>
+        <select id="em-settled">
+          <option value="0" ${!inv.settled?'selected':''}>در انتظار پیگیری / تسویه</option>
+          <option value="1" ${inv.settled?'selected':''}>تسویه‌شده / مختومه</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:12px;"><label>یادداشت پیگیری</label><input id="em-note" value="${inv.note || ''}"></div>
+    <div class="table-wrap" style="margin-bottom:12px;">
+      <table>
+        <thead>
+          <tr>
+            <th>شرح کالا</th><th>تعداد/متر</th><th>فی</th><th>تخفیف (٪)</th>
+            ${inv.kind==='sale' ? '<th>فی خرید</th>' : ''}
+            <th>حذف</th>
+          </tr>
+        </thead>
+        <tbody id="em-rows">${rowsHtml}</tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <button class="btn" onclick="addEditModalRow('${inv.kind}')">+ افزودن ردیف</button>
+      <button class="btn btn-primary" onclick="saveEditInvoice('${inv.id}')">ذخیره تغییرات</button>
+    </div>`;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function addEditModalRow(kind) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="em-name" placeholder="شرح کالا"></td>
+    <td><input type="number" class="em-qty" value="1" step="any"></td>
+    <td><input type="number" class="em-price" value="0" step="any"></td>
+    <td><input type="number" class="em-disc" value="0" min="0" max="100" step="0.1"></td>
+    ${kind==='sale' ? '<td><input type="number" class="em-cost" value="0" step="any"></td>' : ''}
+    <td><button class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">×</button></td>`;
+  document.getElementById('em-rows').appendChild(tr);
+}
+
+function saveEditInvoice(id) {
+  const inv = state.invoices.find(i => i.id === id);
+  if (!inv) return;
+  const items = [];
+  let gross = 0, discAmt = 0, net = 0, profit = 0;
+  [...document.querySelectorAll('#em-rows tr')].forEach(tr => {
+    const name = tr.querySelector('.em-name').value.trim();
+    if (!name) return;
+    const qty = Number(tr.querySelector('.em-qty').value) || 0;
+    const price = Number(tr.querySelector('.em-price').value) || 0;
+    const disc = Math.min(100, Math.max(0, Number(tr.querySelector('.em-disc').value) || 0));
+    const cost = inv.kind === 'sale' ? (Number(tr.querySelector('.em-cost').value) || 0) : 0;
+    const r = calcRow(qty, price, disc, cost);
+    gross += r.gross; discAmt += r.discAmt; net += r.net; profit += r.profit;
+    items.push({ name, qty, price, disc, cost, netUnit: r.netUnit, net: r.net });
+  });
+  inv.no = document.getElementById('em-no').value.trim() || inv.no;
+  inv.date = document.getElementById('em-date').value.trim() || inv.date;
+  inv.customer = document.getElementById('em-customer').value.trim() || inv.customer;
+  inv.note = document.getElementById('em-note').value.trim();
+  inv.settled = document.getElementById('em-settled').value === '1';
+  inv.items = items; inv.gross = gross; inv.discAmt = discAmt; inv.net = net; inv.profit = profit;
+  inv.shareAmt = (inv.kind === 'sale' && profit > 0) ? profit * (state.settings.sharePct / 100) : 0;
+  saveLocal(); closeEditModal(); renderAll();
 }
 
 function deleteInvoice(id) {
@@ -882,7 +1057,7 @@ function loadProformaFromInvoice() {
   document.getElementById('pf-sheba').textContent = state.settings.sheba || '—';
   document.getElementById('pf-card').textContent = state.settings.card || '—';
   document.getElementById('pf-owner').textContent = state.settings.owner || 'برق و صنعت صادقی';
-  document.getElementById('pf-tbody').innerHTML = inv.items.map((it, idx) => `
+  document.getElementById('pf-tbody').innerHTML = (inv.items||[]).map((it, idx) => `
     <tr>
       <td>${idx+1}</td>
       <td style="text-align:right;">${it.name}</td>
@@ -1040,7 +1215,6 @@ function animateCanvas() {
     ctx.strokeStyle = isDark ? 'rgba(217,119,87,0.16)' : 'rgba(194,100,61,0.14)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
-    // copper pulse dot
     const px = l.pulse - 100;
     const py = l.y + Math.sin(px * l.freq + l.phase) * l.amp;
     ctx.beginPath();
